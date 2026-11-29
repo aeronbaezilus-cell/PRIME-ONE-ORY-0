@@ -1,0 +1,44 @@
+name: Build Prime One Windows 11 App
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Prime One
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies & build 1080p web bundle
+        shell: pwsh
+        run: |
+          if (Test-Path package-lock.json) { npm ci --legacy-peer-deps } else { npm install --legacy-peer-deps }
+          npm run lint
+          npm run build:win
+
+      - name: Prepare Windows 11 icon & Electron Builder
+        shell: pwsh
+        run: |
+          npm install --no-save --legacy-peer-deps electron electron-builder
+          if (-not (Test-Path electron/icon.ico) -or -not (Test-Path electron/icon.png)) {
+            npm install --no-save --legacy-peer-deps sharp png-to-ico
+            node -e "import('sharp').then(async ({ default: sharp }) => { const svg = 'public/icon.svg'; if (!require('fs').existsSync('electron/icon.png')) await sharp(svg).resize(512, 512).png().toFile('electron/icon.png'); await sharp('electron/icon.png').resize(256, 256).png().toFile('electron/icon-256.png'); const { default: pngToIco } = await import('png-to-ico'); const ico = await pngToIco(['electron/icon-256.png']); const fs = await import('fs'); fs.writeFileSync('electron/icon.ico', ico); })"
+          }
+
+      - name: Package Windows 11 Installer & Portable .exe
+        run: npx electron-builder --win --x64 --config electron/builder.json
+
+      - name: Upload Prime One Windows 11 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: prime-one-windows-11-app
+          path: release/*.exe
+          retention-days: 30
