@@ -1180,21 +1180,35 @@ async function startServer() {
     }
   });
 
+  const server = http.createServer(app);
+  const wss = new WebSocketServer({ noServer: true });
+
+  let viteServerRef: { close: () => Promise<void> } | null = null;
+
   if (!IS_PRODUCTION) {
-    const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: {
-        middlewareMode: true,
-        hmr: false,
-        ws: false,
-        watch: null,
-      },
-      appType: 'spa',
+    const viteReadyPromise = (async () => {
+      const { createServer: createViteServer } = await import('vite');
+      const vite = await createViteServer({
+        server: {
+          middlewareMode: true,
+          hmr: false,
+          ws: false,
+          watch: null,
+        },
+        appType: 'spa',
+      });
+      viteServerRef = vite;
+      return vite;
+    })();
+
+    viteReadyPromise.catch((err) => {
+      console.error('Failed to initialize Vite dev middleware:', err);
     });
 
     // Prevent Vite dev client from opening failing WebSockets to port 24678 when HMR is disabled
     app.get('/@vite/client', async (_req: Request, res: Response, next) => {
       try {
+        const vite = await viteReadyPromise;
         const result = await vite.transformRequest('/@vite/client');
         if (!result?.code) {
           next();
@@ -1212,7 +1226,14 @@ async function startServer() {
       }
     });
 
-    app.use(vite.middlewares);
+    app.use(async (req, res, next) => {
+      try {
+        const vite = await viteReadyPromise;
+        vite.middlewares(req, res, next);
+      } catch (err) {
+        next(err);
+      }
+    });
   } else {
     const distDir = path.resolve(import.meta.dirname, 'dist');
     app.use(express.static(distDir));
@@ -1220,9 +1241,6 @@ async function startServer() {
       res.sendFile(path.join(distDir, 'index.html'));
     });
   }
-
-  const server = http.createServer(app);
-  const wss = new WebSocketServer({ noServer: true });
 
   server.on('upgrade', (request, socket, head) => {
     try {
@@ -1414,6 +1432,19 @@ async function startServer() {
   server.listen(PORT, '0.0.0.0', () => {
     console.log(`Prime One server running on http://0.0.0.0:${PORT}`);
   });
+
+  const shutdown = () => {
+    server.close(() => {
+      process.exit(0);
+    });
+    if (viteServerRef) {
+      viteServerRef.close().catch(() => {});
+    }
+    setTimeout(() => process.exit(0), 1500).unref();
+  };
+
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
 }
 
 startServer().catch((err) => {
