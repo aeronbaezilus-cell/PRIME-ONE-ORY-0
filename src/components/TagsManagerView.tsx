@@ -1,9 +1,8 @@
 import React, { useState, useMemo } from 'react';
-import { Search, Edit3, Images, Sparkles } from 'lucide-react';
+import { Search, Edit3, Images, Sparkles, Tag } from 'lucide-react';
 import { Track } from '../types/music';
 import { triggerHaptic } from '../services/audioEngine';
 import { FastScroller } from './FastScroller';
-import { MedievalTagIcon } from './MedievalIcons';
 
 interface TagsManagerViewProps {
   tracks: Track[];
@@ -42,13 +41,13 @@ export const TagsManagerView: React.FC<TagsManagerViewProps> = React.memo(({
   return (
     <div className="space-y-3">
       {/* Header Card */}
-      <div className="p-3.5 rounded-xl stone-panel border border-[#5c4935] flex items-center justify-between gap-3">
+      <div className="p-3.5 rounded-xl glass-panel border border-white/15 flex items-center justify-between gap-3">
         <div>
-          <h2 className="font-medieval text-sm font-bold medieval-gold-text flex items-center gap-2">
-            <MedievalTagIcon className="w-4 h-4 text-[#d4a853]" />
+          <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
+            <Tag className="w-4 h-4 text-cyan-400" />
             <span>ID3 Tag &amp; Cover Artwork Studio</span>
           </h2>
-          <p className="text-[11px] text-[#b5a387] mt-0.5">
+          <p className="text-[11px] text-slate-400 mt-0.5">
             Tap any song to modify title, artist, album, lyrics, or assign cover art from Google Photos.
           </p>
         </div>
@@ -62,7 +61,7 @@ export const TagsManagerView: React.FC<TagsManagerViewProps> = React.memo(({
           className={`px-3 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1.5 flex-shrink-0 ${
             hasGooglePhotosAccess
               ? 'bg-emerald-950/75 text-emerald-300 border border-emerald-500/40'
-              : 'stone-panel-active text-[#f7e7be]'
+              : 'glass-panel-active text-cyan-200'
           }`}
         >
           <Images className="w-3.5 h-3.5" />
@@ -70,16 +69,16 @@ export const TagsManagerView: React.FC<TagsManagerViewProps> = React.memo(({
         </button>
       </div>
 
-      {/* Gothic Search & Filter Row */}
+      {/* Search & Filter Row */}
       <div className="flex flex-col sm:flex-row gap-2">
-        <div className="gothic-search-shell rounded-xl relative flex-1 flex items-center">
-          <Search className="w-4 h-4 absolute left-3 text-[#d4a853] pointer-events-none" />
+        <div className="modern-search-shell rounded-xl relative flex-1 flex items-center">
+          <Search className="w-4 h-4 absolute left-3 text-cyan-400 pointer-events-none" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter songs to edit tags..."
-            className="w-full bg-transparent py-2.5 pl-9 pr-3 text-xs text-[#f7ebd1] placeholder-[#9c896d] focus:outline-none"
+            className="w-full bg-transparent py-2.5 pl-9 pr-3 text-xs text-slate-100 placeholder-slate-400 focus:outline-none"
           />
         </div>
 
@@ -97,8 +96,8 @@ export const TagsManagerView: React.FC<TagsManagerViewProps> = React.memo(({
               onClick={() => setFilter(f.id)}
               className={`px-3 py-2 rounded-xl font-semibold whitespace-nowrap transition ${
                 filter === f.id
-                  ? 'stone-panel-active text-[#f7e7be]'
-                  : 'stone-panel text-[#b8a586] hover:text-[#f0d594]'
+                  ? 'glass-panel-active text-cyan-200'
+                  : 'glass-panel text-slate-300 hover:text-white'
               }`}
             >
               {f.label}
@@ -117,10 +116,10 @@ export const TagsManagerView: React.FC<TagsManagerViewProps> = React.memo(({
               triggerHaptic(15);
               onEditTags(tr);
             }}
-            className="w-full p-3 rounded-xl stone-panel hover:border-[#d4a853]/65 flex items-center justify-between gap-3 transition text-left"
+            className="w-full p-3 rounded-xl glass-panel hover:border-cyan-400/55 flex items-center justify-between gap-3 transition text-left"
           >
             <div className="flex items-center gap-3 min-w-0 flex-1">
-              <div className="w-12 h-12 rounded-lg overflow-hidden bg-[#1a151c] border border-[#5b4733] flex-shrink-0">
+              <div className="w-12 h-12 rounded-lg overflow-hidden bg-slate-900 border border-white/15 flex-shrink-0">
                 <img
                   src={tr.coverUrl || './icon.svg'}
                   alt={tr.title}
@@ -131,23 +130,23 @@ export const TagsManagerView: React.FC<TagsManagerViewProps> = React.memo(({
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-[#f5ebd6] truncate">{tr.title}</div>
-                <div className="text-[11px] text-[#b5a387] truncate">
+                <div className="text-xs font-bold text-slate-100 truncate">{tr.title}</div>
+                <div className="text-[11px] text-slate-400 truncate">
                   {tr.artist} • {tr.album}
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[10px] text-[#a69274]">
+                <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[10px] text-slate-400">
                   {tr.genre && (
-                    <span className="px-1.5 py-0.5 rounded bg-black/35 border border-[#42352a]">
+                    <span className="px-1.5 py-0.5 rounded bg-black/35 border border-white/10">
                       {tr.genre}
                     </span>
                   )}
                   {tr.year && (
-                    <span className="px-1.5 py-0.5 rounded bg-black/35 border border-[#42352a]">
+                    <span className="px-1.5 py-0.5 rounded bg-black/35 border border-white/10">
                       {tr.year}
                     </span>
                   )}
                   {tr.lyrics && (
-                    <span className="px-1.5 py-0.5 rounded bg-[#691820]/45 border border-[#d4a853]/35 text-[#f0d594] flex items-center gap-0.5">
+                    <span className="px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 flex items-center gap-0.5">
                       <Sparkles className="w-2.5 h-2.5" />
                       <span>Lyrics</span>
                     </span>
@@ -156,8 +155,8 @@ export const TagsManagerView: React.FC<TagsManagerViewProps> = React.memo(({
               </div>
             </div>
 
-            <div className="iron-crest-btn px-3 py-1.5 rounded-xl text-[#e7c888] text-xs font-bold flex items-center gap-1.5 flex-shrink-0">
-              <Edit3 className="w-3.5 h-3.5 text-[#d4a853]" />
+            <div className="glass-btn px-3 py-1.5 rounded-xl text-cyan-200 text-xs font-bold flex items-center gap-1.5 flex-shrink-0">
+              <Edit3 className="w-3.5 h-3.5 text-cyan-400" />
               <span>Edit</span>
             </div>
           </button>

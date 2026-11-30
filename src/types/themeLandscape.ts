@@ -15,7 +15,6 @@ export type OverlayEffectType =
   | 'none';
 
 export type ThemeCategory =
-  | 'Medieval & Gothic'
   | 'Dark & Minimal'
   | 'Neon & Cyber'
   | 'Ambient Glow';
@@ -49,7 +48,7 @@ export type DiyIconPack = 'classic' | 'comic' | 'neon' | 'duotone' | 'thin';
 export type DiyIconShape = 'rounded' | 'circle' | 'sharp' | 'soft';
 export type DiyWidgetStyle = 'docked-bar' | 'floating-pill' | 'glass-card' | 'minimal-slim' | 'vinyl-dock';
 export type DiyWidgetArtShape = 'rounded' | 'circle' | 'square';
-export type DiyScreenStyle = 'medieval-iron' | 'obsidian-glass' | 'amoled-black' | 'comic-panel' | 'neon-hud' | 'borderless-air';
+export type DiyScreenStyle = 'obsidian-glass' | 'amoled-black' | 'comic-panel' | 'neon-hud' | 'borderless-air';
 export type DiyCardRadius = 'sharp' | 'rounded' | 'pill';
 export type DiyHeroArtMode = 'poster' | 'framed' | 'vinyl' | 'aurora-halo';
 
@@ -81,46 +80,33 @@ export const DEFAULT_DIY_STYLE: DiyPlayerStyle = {
   iconShape: 'rounded',
   widgetStyle: 'docked-bar',
   widgetArtShape: 'rounded',
-  widgetOpacity: 0.9,
+  widgetOpacity: 0.88,
   widgetShowProgress: true,
   widgetShowFavorite: true,
-  screenStyle: 'medieval-iron',
+  screenStyle: 'obsidian-glass',
   cardRadius: 'rounded',
-  heroArtMode: 'framed',
+  heroArtMode: 'poster',
   customPrimaryHex: '',
   customSecondaryHex: '',
   customSurfaceHex: '',
   overlayEffectOverride: 'theme-default',
-  effectIntensity: 0.85,
-  glowIntensity: 0.35,
+  effectIntensity: 0.75,
+  glowIntensity: 0.25,
 };
 
 export const LANDSCAPE_THEMES: LandscapeTheme[] = [
   {
-    id: 'knightly-sanctuary',
-    name: 'Knightly Citadel',
-    category: 'Medieval & Gothic',
-    scenePrompt: 'Dark gothic citadel, carved iron stone panels, crimson war banners, and engraved gold.',
-    defaultWallpaper: '',
-    gradientCss: 'radial-gradient(circle at 75% 18%, rgba(212, 168, 83, 0.18), transparent 48%), radial-gradient(circle at 22% 45%, rgba(158, 28, 36, 0.24), transparent 55%), linear-gradient(175deg, #0b090d 0%, #161217 48%, #070609 100%)',
-    accentHex: '#d4a853',
-    accentName: 'Burnished Gold',
-    accentGlow: 'rgba(212, 168, 83, 0.42)',
-    overlayEffect: 'embers',
-    badge: 'Iron & Gold Default',
-  },
-  {
     id: 'obsidian-dark',
     name: 'Obsidian Slate',
     category: 'Dark & Minimal',
-    scenePrompt: 'Clean obsidian backdrop with subtle cyan accents.',
+    scenePrompt: 'Clean dark studio obsidian backdrop with crisp cyan accents.',
     defaultWallpaper: '',
-    gradientCss: 'radial-gradient(circle at 25% 20%, rgba(56, 189, 248, 0.22), transparent 55%), linear-gradient(160deg, #090d16 0%, #0f172a 55%, #05070d 100%)',
+    gradientCss: 'radial-gradient(circle at 25% 20%, rgba(56, 189, 248, 0.2), transparent 55%), linear-gradient(160deg, #070b14 0%, #0f172a 55%, #04060c 100%)',
     accentHex: '#38bdf8',
     accentName: 'Sky Cyan',
     accentGlow: 'rgba(56, 189, 248, 0.4)',
     overlayEffect: 'none',
-    badge: 'Clean Slate',
+    badge: 'HD Default',
   },
   {
     id: 'pure-amoled',
@@ -177,15 +163,15 @@ export const LANDSCAPE_THEMES: LandscapeTheme[] = [
   {
     id: 'crimson-pulse',
     name: 'Crimson Pulse',
-    category: 'Medieval & Gothic',
-    scenePrompt: 'Dark charcoal gradient accented with warm crimson highlights.',
+    category: 'Ambient Glow',
+    scenePrompt: 'Dark studio gradient accented with crisp crimson highlights.',
     defaultWallpaper: '',
-    gradientCss: 'radial-gradient(circle at 50% 22%, rgba(239, 68, 68, 0.25), transparent 55%), linear-gradient(160deg, #18070b 0%, #1c0b10 52%, #070609 100%)',
-    accentHex: '#ef4444',
-    accentName: 'Crimson Red',
-    accentGlow: 'rgba(239, 68, 68, 0.42)',
+    gradientCss: 'radial-gradient(circle at 50% 22%, rgba(244, 63, 94, 0.24), transparent 55%), linear-gradient(160deg, #15070c 0%, #190a11 52%, #06060a 100%)',
+    accentHex: '#f43f5e',
+    accentName: 'Studio Rose',
+    accentGlow: 'rgba(244, 63, 94, 0.42)',
     overlayEffect: 'none',
-    badge: 'Deep Crimson',
+    badge: 'Studio Rose',
   },
 ];
 
@@ -206,12 +192,12 @@ export interface LandscapeThemeConfig {
 }
 
 export const DEFAULT_LANDSCAPE_CONFIG: LandscapeThemeConfig = {
-  activeThemeId: 'knightly-sanctuary',
+  activeThemeId: 'obsidian-dark',
   themeWallpapers: {},
-  enableAtmosphericEffects: true,
+  enableAtmosphericEffects: false,
   blur: 0,
-  dim: 0.42,
+  dim: 0.4,
   extraVignette: true,
-  useAlbumArtFallback: false,
+  useAlbumArtFallback: true,
   diyStyle: DEFAULT_DIY_STYLE,
 };

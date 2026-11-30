@@ -739,7 +739,6 @@ export const ThemeLandscapeModal: React.FC<ThemeLandscapeModalProps> = ({
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                   {(
                     [
-                      { id: 'medieval-iron', label: 'Medieval Iron & Gold' },
                       { id: 'obsidian-glass', label: 'Obsidian Glass' },
                       { id: 'amoled-black', label: 'AMOLED Black' },
                       { id: 'comic-panel', label: 'High-Contrast Frame' },
@@ -1112,9 +1111,9 @@ export const ThemeLandscapeModal: React.FC<ThemeLandscapeModalProps> = ({
                 themeWallpapers: {},
                 enableAtmosphericEffects: false,
                 blur: 0,
-                dim: 0.38,
+                dim: 0.4,
                 extraVignette: true,
-                useAlbumArtFallback: false,
+                useAlbumArtFallback: true,
                 diyStyle: DEFAULT_DIY_STYLE,
               });
             }}

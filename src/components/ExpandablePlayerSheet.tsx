@@ -514,27 +514,25 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
   const miniSurfaceStyle: React.CSSProperties = {
     backgroundColor:
       diy.customSurfaceHex ||
-      (diy.screenStyle === 'amoled-black' ? '#000000' : '#120e14'),
+      (diy.screenStyle === 'amoled-black' ? '#000000' : 'rgba(9, 14, 26, 0.78)'),
+    backdropFilter: 'blur(20px)',
+    WebkitBackdropFilter: 'blur(20px)',
     opacity: diy.widgetOpacity,
     borderColor:
-      diy.screenStyle === 'medieval-iron'
-        ? '#5b4733'
-        : diy.widgetStyle === 'glass-card' || diy.screenStyle === 'neon-hud'
-        ? `${accentHex}70`
+      diy.widgetStyle === 'glass-card' || diy.screenStyle === 'neon-hud'
+        ? `${accentHex}75`
         : diy.screenStyle === 'comic-panel'
         ? '#000000'
         : diy.screenStyle === 'borderless-air'
         ? 'transparent'
-        : 'rgba(212,168,83,0.3)',
+        : 'rgba(255, 255, 255, 0.14)',
     borderWidth: diy.screenStyle === 'comic-panel' ? '2px' : undefined,
     boxShadow:
       diy.screenStyle === 'comic-panel'
         ? '3px 3px 0px #000000'
-        : diy.screenStyle === 'medieval-iron'
-        ? 'inset 0 1px 0 rgba(235,200,130,0.16), 0 10px 28px rgba(0,0,0,0.82)'
         : diy.widgetStyle === 'glass-card'
         ? `0 12px 30px ${accentHex}30`
-        : undefined,
+        : '0 10px 30px rgba(0, 0, 0, 0.45)',
   };
 
   const miniAnchorShapeClass =
@@ -545,14 +543,14 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
       : 'rounded-xl';
 
   const sharedCoverShapeClass = vinylSpin
-    ? 'rounded-full border-4 border-[#4d3b29]'
+    ? 'rounded-full border-4 border-white/20'
     : !isOpen && diy.widgetArtShape === 'circle'
-    ? 'rounded-full border border-[#5f4a34]'
+    ? 'rounded-full border border-white/20'
     : !isOpen && diy.widgetArtShape === 'square'
-    ? 'rounded-lg border border-[#5f4a34]'
+    ? 'rounded-lg border border-white/20'
     : diy.heroArtMode === 'framed'
-    ? 'rounded-xl ornate-artwork-frame'
-    : 'rounded-2xl border border-[#5f4a34] shadow-2xl';
+    ? 'rounded-xl hd-artwork-frame'
+    : 'rounded-2xl border border-white/15 shadow-2xl';
 
   return (
     <>
@@ -561,7 +559,7 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
         ref={backdropRef}
         style={{ willChange: 'opacity', visibility: 'hidden' }}
         onClick={() => onOpenChange(false)}
-        className="fixed inset-0 z-30 bg-black/78"
+        className="fixed inset-0 z-30 bg-black/75"
       />
 
       {/* Unified GPU Sliding Sheet (`translate3d` + `will-change: transform`) */}
@@ -576,7 +574,7 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
         onPointerCancel={(e) => handleSheetPointerEnd(e, false)}
         className="fixed inset-0 z-40 flex flex-col overflow-visible"
       >
-        {/* Fullscreen Sheet Surface Background */}
+        {/* Fullscreen Sheet Surface Background: Renders crisp HD song cover art directly behind controls */}
         <div
           ref={sheetBgRef}
           style={{
@@ -584,10 +582,41 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
             visibility: 'hidden',
             backgroundColor:
               diy.customSurfaceHex ||
-              (diy.screenStyle === 'amoled-black' ? 'rgba(0,0,0,0.98)' : 'rgba(11,9,13,0.97)'),
+              (diy.screenStyle === 'amoled-black' ? '#000000' : '#050811'),
           }}
-          className="absolute inset-0 pointer-events-none"
-        />
+          className="absolute inset-0 pointer-events-none overflow-hidden"
+        >
+          {useAlbumArtBackground && track.coverUrl ? (
+            <>
+              <img
+                src={track.coverUrl}
+                alt=""
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-center"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(to bottom, rgba(6, 10, 19, 0.42) 0%, rgba(6, 10, 19, 0.58) 52%, rgba(4, 7, 14, 0.88) 100%)',
+                }}
+              />
+            </>
+          ) : (
+            <div
+              className="w-full h-full"
+              style={{
+                background:
+                  diy.screenStyle === 'amoled-black'
+                    ? 'rgba(0,0,0,0.88)'
+                    : 'rgba(6, 10, 19, 0.72)',
+                backdropFilter: 'blur(20px)',
+                WebkitBackdropFilter: 'blur(20px)',
+              }}
+            />
+          )}
+        </div>
 
         {/* DOCKED MINI PLAYER BAR (Anchored at top of sheet = resting at bottom when collapsed!) */}
         <div
@@ -607,7 +636,7 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
             className={`relative group w-full h-full border ${miniContainerRadius} shadow-xl flex items-center justify-between cursor-grab active:cursor-grabbing`}
           >
             {/* Subtle Bottom-Sheet Drag Pill Hint */}
-            <div className="absolute top-1 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-[#d4a853]/35 pointer-events-none" />
+            <div className="absolute top-1 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-white/30 pointer-events-none" />
 
             {/* Top Playback Progress Line (GPU scaleX, zero layout recalc) */}
             {diy.widgetShowProgress && (
@@ -629,14 +658,14 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
             <div className="flex items-center gap-3 min-w-0 pr-2">
               <div
                 ref={miniCoverAnchorRef}
-                className={`w-11 h-11 ${miniAnchorShapeClass} flex-shrink-0 border border-[#4e3e2d] bg-[#161218]`}
+                className={`w-11 h-11 ${miniAnchorShapeClass} flex-shrink-0 border border-white/15 bg-slate-900`}
               />
 
               <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-[#f5ebd6] truncate transition-colors">
+                <div className="text-xs font-bold text-slate-100 truncate transition-colors">
                   {track.title}
                 </div>
-                <div className="text-[11px] text-[#a69274] truncate mt-0.5">
+                <div className="text-[11px] text-slate-400 truncate mt-0.5">
                   {track.artist}
                 </div>
               </div>
@@ -653,7 +682,7 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                     onToggleFavorite(track.id);
                   }}
                   className={`prime-icon-btn p-2 rounded-full transition active:scale-90 min-w-[38px] min-h-[38px] flex items-center justify-center ${
-                    track.isFavorite ? 'text-red-400' : 'text-[#9e8d74] hover:text-[#f0d594]'
+                    track.isFavorite ? 'text-rose-400' : 'text-slate-400 hover:text-white'
                   }`}
                   aria-label="Favorite track"
                 >
@@ -670,9 +699,10 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                 }}
                 style={{
                   borderColor: accentHex,
-                  boxShadow: `0 4px 14px rgba(158,28,36,0.45)`,
+                  backgroundColor: accentHex,
+                  boxShadow: `0 4px 16px ${accentHex}55`,
                 }}
-                className="prime-icon-btn p-2.5 rounded-full border bg-gradient-to-b from-[#691820] to-[#240b0e] text-[#f7e7be] hover:brightness-110 active:scale-90 transition min-w-[40px] min-h-[40px] flex items-center justify-center"
+                className="prime-icon-btn p-2.5 rounded-full border text-slate-950 hover:brightness-110 active:scale-90 transition min-w-[40px] min-h-[40px] flex items-center justify-center"
                 aria-label={isPlaying ? 'Pause' : 'Play'}
               >
                 {isPlaying ? (
@@ -689,7 +719,7 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                   triggerHaptic(15);
                   onNext();
                 }}
-                className="prime-icon-btn p-2 rounded-full text-[#d4bc92] hover:text-[#f7e7be] active:scale-90 transition min-w-[40px] min-h-[40px] flex items-center justify-center"
+                className="prime-icon-btn p-2 rounded-full text-slate-300 hover:text-white active:scale-90 transition min-w-[40px] min-h-[40px] flex items-center justify-center"
                 aria-label="Next track"
               >
                 <SkipForward className="w-5 h-5" />
@@ -722,6 +752,7 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
           <img
             src={track.coverUrl || './icon.svg'}
             alt={track.title}
+            decoding="async"
             referrerPolicy="no-referrer"
             className={`w-full h-full object-cover pointer-events-none ${
               (vinylSpin || (!isOpen && diy.widgetStyle === 'vinyl-dock')) && isPlaying
@@ -735,7 +766,7 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
               ref={vinylOverlayRef}
               className="absolute inset-0 flex items-center justify-center pointer-events-none"
             >
-              <div className="w-20 h-20 rounded-full border-4 border-[#4d3b29] bg-[#120e14]/90 flex items-center justify-center shadow-inner">
+              <div className="w-20 h-20 rounded-full border-4 border-white/20 bg-slate-950/90 flex items-center justify-center shadow-inner">
                 <div
                   className="w-6 h-6 rounded-full shadow-lg"
                   style={{ backgroundColor: accentHex }}
@@ -745,8 +776,8 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
           )}
 
           {!vinylSpin && (
-            <div className="absolute bottom-2.5 right-2.5 px-2 py-1 rounded-lg bg-black/80 border border-[#d4a853]/45 text-[10px] text-[#f5ebd6] font-medium flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-              <Maximize2 className="w-3 h-3 text-[#d4a853]" />
+            <div className="absolute bottom-2.5 right-2.5 px-2 py-1 rounded-lg bg-black/75 border border-white/20 text-[10px] text-slate-100 font-medium flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+              <Maximize2 className="w-3 h-3 text-cyan-400" />
               <span>Original Art</span>
             </div>
           )}
@@ -758,7 +789,7 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
           onPointerDown={(e) => beginDrag(e, true)}
           className="relative z-10 flex-1 flex flex-col overflow-hidden pb-safe pt-safe"
         >
-          {/* Top Drag Handle + App Bar (always allows swipe-down to dismiss) */}
+          {/* Top Drag Handle + App Bar */}
           <div
             ref={topHeaderRef}
             style={{
@@ -767,11 +798,11 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
               touchAction: 'none',
             }}
             onPointerDown={(e) => beginDrag(e, false)}
-            className="flex flex-col border-b border-[#3a3027] bg-[#100d13]/92 cursor-grab active:cursor-grabbing"
+            className="flex flex-col border-b border-white/10 bg-slate-950/55 backdrop-blur-xl cursor-grab active:cursor-grabbing"
           >
             {/* Bottom Sheet Top Pill Handle */}
             <div className="pt-2 pb-0.5 flex justify-center">
-              <div className="w-10 h-1 rounded-full bg-[#d4a853]/40" />
+              <div className="w-10 h-1 rounded-full bg-white/30" />
             </div>
 
             <div className="flex items-center justify-between px-5 lg:px-10 py-2.5 w-full max-w-[1920px] mx-auto">
@@ -785,15 +816,15 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                 className="p-2 -ml-2 rounded-full hover:bg-white/10 active:scale-95 transition min-w-[44px] min-h-[44px] flex items-center justify-center"
                 aria-label="Minimize player"
               >
-                <ChevronDown className="w-6 h-6 text-[#d4a853]" />
+                <ChevronDown className="w-6 h-6 text-slate-200" />
               </button>
 
               <div className="text-center min-w-0 px-2">
-                <div className="font-medieval text-[12px] lg:text-sm font-bold tracking-wider medieval-gold-text truncate">
+                <div className="text-[12px] lg:text-sm font-bold tracking-wide text-slate-100 truncate">
                   {track.album || 'Now Playing'}
                 </div>
-                <div className="text-[11px] text-[#9e8d74] max-w-[180px] lg:max-w-md truncate">
-                  {track.genre || 'Prime One Sanctuary'}
+                <div className="text-[11px] text-slate-400 max-w-[180px] lg:max-w-md truncate">
+                  {track.genre || 'Prime One Audio'}
                 </div>
               </div>
 
@@ -808,16 +839,16 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                     }}
                     className={`p-2 rounded-full transition min-w-[38px] min-h-[38px] flex items-center justify-center ${
                       useAlbumArtBackground
-                        ? 'text-[#f7e7be] bg-[#691820]/60 ring-1 ring-[#d4a853]'
-                        : 'text-[#a69274] hover:text-[#f0d594] bg-white/5'
+                        ? 'text-cyan-200 bg-cyan-500/20 ring-1 ring-cyan-400/70'
+                        : 'text-slate-300 hover:text-white bg-white/5'
                     }`}
                     title={
                       useAlbumArtBackground
-                        ? 'Background: Song Original Art'
+                        ? 'Background: Song Original Art (HD)'
                         : 'Background: Theme Wallpaper'
                     }
                   >
-                    <Disc className="w-5 h-5 text-[#d4a853]" />
+                    <Disc className="w-5 h-5 text-cyan-400" />
                   </button>
                 )}
 
@@ -829,7 +860,7 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                       triggerHaptic(15);
                       onEditTags(track);
                     }}
-                    className="p-2 rounded-full text-[#a69274] hover:text-[#f0d594] transition min-w-[38px] min-h-[38px] flex items-center justify-center"
+                    className="p-2 rounded-full text-slate-300 hover:text-white transition min-w-[38px] min-h-[38px] flex items-center justify-center"
                     title="Edit Tags & Google Photos Cover Art"
                   >
                     <Tag className="w-5 h-5" />
@@ -844,7 +875,7 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                       triggerHaptic(15);
                       onOpenWallpaper();
                     }}
-                    className="p-2 rounded-full text-[#a69274] hover:text-[#f0d594] transition min-w-[38px] min-h-[38px] flex items-center justify-center"
+                    className="p-2 rounded-full text-slate-300 hover:text-white transition min-w-[38px] min-h-[38px] flex items-center justify-center"
                     title="Change Player Wallpaper & Theme"
                   >
                     <Palette className="w-5 h-5" />
@@ -857,8 +888,8 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                   onClick={toggleWakeLock}
                   className={`p-2 -mr-1 rounded-full transition min-w-[38px] min-h-[38px] flex items-center justify-center ${
                     wakeLockActive
-                      ? 'text-[#f0d594] bg-[#d4a853]/15'
-                      : 'text-[#a69274] hover:text-[#f0d594]'
+                      ? 'text-cyan-300 bg-cyan-500/15'
+                      : 'text-slate-300 hover:text-white'
                   }`}
                   title={wakeLockActive ? 'Screen will stay awake' : 'Enable Keep Screen Awake'}
                 >
@@ -882,7 +913,7 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                 className="flex items-center justify-between w-full max-w-[310px] lg:max-w-[460px] mb-2 lg:mb-3 px-1"
               >
                 <div
-                  className="stone-panel flex items-center gap-1 p-1 rounded-xl text-[11px]"
+                  className="glass-panel flex items-center gap-1 p-1 rounded-xl text-[11px]"
                   data-no-drag
                 >
                   <button
@@ -894,8 +925,8 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                     }}
                     className={`px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1 ${
                       !vinylSpin
-                        ? 'stone-panel-active text-[#f7e7be]'
-                        : 'text-[#a69274] hover:text-[#f0d594]'
+                        ? 'glass-panel-active text-cyan-200'
+                        : 'text-slate-400 hover:text-white'
                     }`}
                   >
                     <ImageIcon className="w-3 h-3" />
@@ -910,8 +941,8 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                     }}
                     className={`px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1 ${
                       vinylSpin
-                        ? 'stone-panel-active text-[#f7e7be]'
-                        : 'text-[#a69274] hover:text-[#f0d594]'
+                        ? 'glass-panel-active text-cyan-200'
+                        : 'text-slate-400 hover:text-white'
                     }`}
                   >
                     <Disc className="w-3 h-3" />
@@ -926,10 +957,10 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                     triggerHaptic(15);
                     setShowOriginalArtModal(true);
                   }}
-                  className="iron-crest-btn flex items-center gap-1 text-[11px] font-bold text-[#e7c888] px-2.5 py-1 rounded-xl transition"
+                  className="glass-btn flex items-center gap-1 text-[11px] font-bold text-slate-200 px-2.5 py-1 rounded-xl transition"
                   title="Inspect Song Original Artwork"
                 >
-                  <Maximize2 className="w-3 h-3 text-[#d4a853]" />
+                  <Maximize2 className="w-3 h-3 text-cyan-400" />
                   <span>View Art</span>
                 </button>
               </div>
@@ -939,7 +970,7 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                 ref={heroCoverSlotRef}
                 className="relative w-full aspect-square max-w-[300px] lg:max-w-[420px] xl:max-w-[460px] my-2 flex items-center justify-center pointer-events-none"
               >
-                {/* Ambient Halo behind hero cover (radial gradient, zero GPU blur cost) */}
+                {/* Ambient Halo behind hero cover */}
                 <div
                   ref={haloRef}
                   className={`absolute -inset-6 rounded-full pointer-events-none ${
@@ -953,22 +984,22 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
               </div>
             </div>
 
-            {/* EXPANDED CONTROLS GROUP (Right PC Column, fades cleanly without clipping Shared Cover) */}
+            {/* EXPANDED CONTROLS GROUP (Right PC Column) */}
             <div
               ref={controlsGroupRef}
               style={{
                 willChange: 'opacity',
                 visibility: 'hidden',
               }}
-              className="w-full flex flex-col items-center lg:p-6 lg:rounded-2xl lg:stone-panel"
+              className="w-full flex flex-col items-center lg:p-6 lg:rounded-2xl lg:glass-panel"
             >
               {/* Title & Favorite */}
               <div className="w-full mt-2 lg:mt-0 flex items-center justify-between">
                 <div className="flex-1 min-w-0 pr-4">
-                  <h1 className="font-medieval text-xl lg:text-3xl font-bold medieval-gold-text truncate tracking-wide">
+                  <h1 className="text-xl lg:text-3xl font-bold text-white truncate tracking-tight">
                     {track.title}
                   </h1>
-                  <p className="text-sm lg:text-base font-medium text-[#cdb999] truncate mt-0.5 lg:mt-1">
+                  <p className="text-sm lg:text-base font-medium text-slate-300 truncate mt-0.5 lg:mt-1">
                     {track.artist}
                   </p>
                 </div>
@@ -982,8 +1013,8 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                   }}
                   className={`prime-icon-btn p-2.5 rounded-full transition active:scale-90 min-w-[44px] min-h-[44px] flex items-center justify-center ${
                     track.isFavorite
-                      ? 'stone-panel-active text-red-400'
-                      : 'iron-crest-btn text-[#9e8d74] hover:text-[#f0d594]'
+                      ? 'glass-panel-active text-rose-400'
+                      : 'glass-btn text-slate-300 hover:text-white'
                   }`}
                   aria-label="Favorite"
                 >
@@ -1022,20 +1053,20 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                     onMouseUp={handleSeekCommit}
                     onTouchEnd={handleSeekCommit}
                     aria-label="Seek audio position"
-                    className="w-full h-1.5 bg-[#261f1a] rounded-lg appearance-none cursor-pointer accent-[#d4a853]"
+                    className="w-full h-1.5 bg-white/15 rounded-lg appearance-none cursor-pointer"
                   />
                 </div>
 
-                <div className="flex items-center justify-between text-xs font-mono text-[#c5b396] mt-1 tabular-nums">
+                <div className="flex items-center justify-between text-xs font-mono text-slate-300 mt-1 tabular-nums">
                   <span>{formatTime(isSeeking ? seekVal : currentTime)}</span>
-                  <span className="text-[10px] text-[#8d7c63] font-sans font-medium">
+                  <span className="text-[10px] text-slate-400 font-sans font-medium">
                     Audio density · {Math.round(progressPercent)}%
                   </span>
                   <span>{formatTime(duration)}</span>
                 </div>
               </div>
 
-              {/* Primary Forged Iron & Gold Playback Transport */}
+              {/* Primary Playback Transport */}
               <div className="w-full mt-4 flex items-center justify-between px-2" data-no-drag>
                 <button
                   type="button"
@@ -1046,8 +1077,8 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                   style={isShuffle ? { color: accentHex } : undefined}
                   className={`prime-icon-btn w-11 h-11 rounded-full flex items-center justify-center transition ${
                     isShuffle
-                      ? 'stone-panel-active text-[#f7e7be]'
-                      : 'iron-crest-btn text-[#c9b38f] hover:text-[#f7e7be]'
+                      ? 'glass-panel-active text-cyan-200'
+                      : 'glass-btn text-slate-300 hover:text-white'
                   }`}
                   title="Shuffle"
                 >
@@ -1060,7 +1091,7 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                     triggerHaptic(15);
                     onPrev();
                   }}
-                  className="prime-icon-btn iron-crest-btn w-12 h-12 rounded-full text-[#e7c888] hover:text-[#f7e7be] active:scale-90 transition flex items-center justify-center"
+                  className="prime-icon-btn glass-btn w-12 h-12 rounded-full text-slate-200 hover:text-white active:scale-90 transition flex items-center justify-center"
                   aria-label="Previous track"
                 >
                   <SkipBack className="w-6 h-6 fill-current" />
@@ -1073,10 +1104,11 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                     onTogglePlay();
                   }}
                   style={{
+                    backgroundColor: accentHex,
                     borderColor: accentHex,
-                    boxShadow: `inset 0 2px 4px rgba(247,231,190,0.28), 0 0 22px rgba(158,28,36,0.55)`,
+                    boxShadow: `0 0 26px ${accentHex}66`,
                   }}
-                  className="prime-icon-btn w-16 h-16 rounded-full border-2 bg-gradient-to-b from-[#691820] via-[#341115] to-[#140a0c] text-[#f4d78b] flex items-center justify-center active:scale-95 transition hover:scale-105"
+                  className="prime-icon-btn w-16 h-16 rounded-full border-2 text-slate-950 flex items-center justify-center active:scale-95 transition hover:scale-105"
                   aria-label={isPlaying ? 'Pause' : 'Play'}
                 >
                   {isPlaying ? (
@@ -1092,7 +1124,7 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                     triggerHaptic(15);
                     onNext();
                   }}
-                  className="iron-crest-btn w-12 h-12 rounded-full text-[#e7c888] hover:text-[#f7e7be] active:scale-90 transition flex items-center justify-center"
+                  className="glass-btn w-12 h-12 rounded-full text-slate-200 hover:text-white active:scale-90 transition flex items-center justify-center"
                   aria-label="Next track"
                 >
                   <SkipForward className="w-6 h-6 fill-current" />
@@ -1106,8 +1138,8 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                   }}
                   className={`w-11 h-11 rounded-full transition flex items-center justify-center ${
                     playbackMode !== 'off'
-                      ? 'stone-panel-active text-[#f7e7be]'
-                      : 'iron-crest-btn text-[#c9b38f] hover:text-[#f7e7be]'
+                      ? 'glass-panel-active text-cyan-200'
+                      : 'glass-btn text-slate-300 hover:text-white'
                   }`}
                   title={`Repeat: ${playbackMode}`}
                 >
@@ -1119,9 +1151,9 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                 </button>
               </div>
 
-              {/* Forged Dark-Iron Utility Toolbelt */}
+              {/* Audio Utility Toolbelt */}
               <div
-                className="w-full mt-5 pt-4 border-t border-[#342a22] flex items-center justify-around"
+                className="w-full mt-5 pt-4 border-t border-white/10 flex items-center justify-around"
                 data-no-drag
               >
                 <button
@@ -1130,10 +1162,10 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                     triggerHaptic(15);
                     onOpenEQ();
                   }}
-                  className="flex flex-col items-center gap-1.5 text-[#c7b38e] hover:text-[#f0d594] transition min-w-[52px]"
+                  className="flex flex-col items-center gap-1.5 text-slate-300 hover:text-white transition min-w-[52px]"
                 >
-                  <span className="iron-crest-btn w-10 h-10 rounded-xl flex items-center justify-center">
-                    <Sliders className="w-4 h-4 text-[#d4a853]" />
+                  <span className="glass-btn w-10 h-10 rounded-xl flex items-center justify-center">
+                    <Sliders className="w-4 h-4 text-cyan-400" />
                   </span>
                   <span className="text-[10px] font-medium">EQ &amp; FX</span>
                 </button>
@@ -1144,10 +1176,10 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                     triggerHaptic(15);
                     onOpenSleepTimer();
                   }}
-                  className="flex flex-col items-center gap-1.5 text-[#c7b38e] hover:text-[#f0d594] transition min-w-[52px]"
+                  className="flex flex-col items-center gap-1.5 text-slate-300 hover:text-white transition min-w-[52px]"
                 >
-                  <span className="iron-crest-btn w-10 h-10 rounded-xl flex items-center justify-center">
-                    <Moon className="w-4 h-4 text-[#d4a853]" />
+                  <span className="glass-btn w-10 h-10 rounded-xl flex items-center justify-center">
+                    <Moon className="w-4 h-4 text-cyan-400" />
                   </span>
                   <span className="text-[10px] font-medium">Sleep Timer</span>
                 </button>
@@ -1159,16 +1191,16 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                       triggerHaptic(10);
                       setShowSpeedMenu(!showSpeedMenu);
                     }}
-                    className="flex flex-col items-center gap-1.5 text-[#c7b38e] hover:text-[#f0d594] transition min-w-[52px]"
+                    className="flex flex-col items-center gap-1.5 text-slate-300 hover:text-white transition min-w-[52px]"
                   >
-                    <span className="iron-crest-btn w-10 h-10 rounded-xl flex items-center justify-center">
-                      <Gauge className="w-4 h-4 text-[#d4a853]" />
+                    <span className="glass-btn w-10 h-10 rounded-xl flex items-center justify-center">
+                      <Gauge className="w-4 h-4 text-cyan-400" />
                     </span>
                     <span className="text-[10px] font-mono tabular-nums">{speed}x Speed</span>
                   </button>
 
                   {showSpeedMenu && (
-                    <div className="absolute bottom-14 left-1/2 -translate-x-1/2 stone-panel border border-[#5c4935] rounded-xl p-1.5 shadow-2xl flex flex-col gap-1 z-50">
+                    <div className="absolute bottom-14 left-1/2 -translate-x-1/2 glass-panel border border-white/15 rounded-xl p-1.5 shadow-2xl flex flex-col gap-1 z-50">
                       {SPEED_OPTIONS.map((s) => (
                         <button
                           key={s}
@@ -1176,8 +1208,8 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                           onClick={() => handleSpeedSelect(s)}
                           className={`px-3 py-1 rounded-lg text-xs font-mono transition text-left ${
                             speed === s
-                              ? 'stone-panel-active text-[#f7e7be] font-bold'
-                              : 'text-stone-300 hover:bg-white/10'
+                              ? 'glass-panel-active text-cyan-200 font-bold'
+                              : 'text-slate-300 hover:bg-white/10'
                           }`}
                         >
                           {s}x
@@ -1194,15 +1226,15 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                     setShowLyrics(!showLyrics);
                   }}
                   className={`flex flex-col items-center gap-1.5 transition min-w-[52px] ${
-                    showLyrics ? 'text-[#f0d594]' : 'text-[#c7b38e] hover:text-[#f0d594]'
+                    showLyrics ? 'text-cyan-300' : 'text-slate-300 hover:text-white'
                   }`}
                 >
                   <span
                     className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                      showLyrics ? 'stone-panel-active' : 'iron-crest-btn'
+                      showLyrics ? 'glass-panel-active' : 'glass-btn'
                     }`}
                   >
-                    <FileText className="w-4 h-4 text-[#d4a853]" />
+                    <FileText className="w-4 h-4 text-cyan-400" />
                   </span>
                   <span className="text-[10px] font-medium">Lyrics</span>
                 </button>
@@ -1213,7 +1245,7 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                 <button
                   type="button"
                   onClick={handleToggleMute}
-                  className="text-[#b7a382] hover:text-[#f0d594] transition p-1"
+                  className="text-slate-400 hover:text-white transition p-1"
                   aria-label="Toggle mute"
                 >
                   {isMuted || volume === 0 ? (
@@ -1235,7 +1267,7 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                     audioEngine.setVolume(v);
                   }}
                   aria-label="Volume"
-                  className="w-full h-1 bg-[#261f1a] rounded-lg appearance-none cursor-pointer accent-[#d4a853]"
+                  className="w-full h-1 bg-white/15 rounded-lg appearance-none cursor-pointer"
                 />
               </div>
 
@@ -1243,7 +1275,7 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
               {showLyrics && (
                 <div
                   data-no-drag
-                  className="w-full mt-4 p-4 rounded-xl stone-panel max-h-48 lg:max-h-72 overflow-y-auto space-y-2 text-center"
+                  className="w-full mt-4 p-4 rounded-xl glass-panel max-h-48 lg:max-h-72 overflow-y-auto space-y-2 text-center"
                 >
                   {parsedLyrics.length > 0 ? (
                     parsedLyrics.map((item, idx) => {
@@ -1256,8 +1288,8 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                           key={idx}
                           className={`text-xs transition-all duration-300 ${
                             isActive
-                              ? 'text-[#f0d594] font-bold text-sm scale-105'
-                              : 'text-[#8c7a61] hover:text-stone-300'
+                              ? 'text-cyan-300 font-bold text-sm scale-105'
+                              : 'text-slate-400 hover:text-slate-200'
                           }`}
                         >
                           {item.text}
@@ -1265,7 +1297,7 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                       );
                     })
                   ) : (
-                    <p className="text-xs text-[#8c7a61] italic">
+                    <p className="text-xs text-slate-400 italic">
                       No lyrics provided for this audio track.
                     </p>
                   )}
@@ -1280,44 +1312,45 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
       {showOriginalArtModal && (
         <div
           onClick={() => setShowOriginalArtModal(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/92 p-4 cursor-pointer select-none"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 cursor-pointer select-none"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl stone-panel border border-[#5c4935] p-5 shadow-2xl text-[#efe4cc] flex flex-col items-center"
+            className="w-full max-w-sm rounded-2xl glass-panel border border-white/15 p-5 shadow-2xl text-slate-100 flex flex-col items-center"
           >
-            <div className="w-full flex items-center justify-between pb-3 border-b border-[#3a3027] mb-4">
-              <span className="font-medieval text-xs font-bold medieval-gold-text uppercase tracking-wider">
+            <div className="w-full flex items-center justify-between pb-3 border-b border-white/10 mb-4">
+              <span className="text-xs font-bold text-slate-200 uppercase tracking-wider">
                 Original Song Artwork
               </span>
               <button
                 type="button"
                 onClick={() => setShowOriginalArtModal(false)}
-                className="p-1.5 rounded-full text-[#a69274] hover:text-[#f0d594] hover:bg-white/10 transition"
+                className="p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition"
                 aria-label="Close artwork modal"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="relative w-full aspect-square rounded-xl overflow-hidden ornate-artwork-frame bg-black">
+            <div className="relative w-full aspect-square rounded-xl overflow-hidden hd-artwork-frame bg-black">
               <img
                 src={track.coverUrl || './icon.svg'}
                 alt={track.title}
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
             </div>
 
             <div className="w-full mt-4 text-center">
-              <h3 className="font-medieval text-base font-bold medieval-gold-text truncate">
+              <h3 className="text-base font-bold text-white truncate">
                 {track.title}
               </h3>
-              <p className="text-xs text-[#d4a853] font-semibold mt-0.5">{track.artist}</p>
-              {track.album && <p className="text-[11px] text-[#9e8d74] mt-0.5">{track.album}</p>}
+              <p className="text-xs text-cyan-300 font-semibold mt-0.5">{track.artist}</p>
+              {track.album && <p className="text-[11px] text-slate-400 mt-0.5">{track.album}</p>}
             </div>
 
-            <div className="w-full grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-[#3a3027]">
+            <div className="w-full grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-white/10">
               {onToggleSongArtBackground && (
                 <button
                   type="button"
@@ -1328,8 +1361,8 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
                   }}
                   className={`py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
                     useAlbumArtBackground
-                      ? 'stone-panel-active text-[#f7e7be]'
-                      : 'iron-crest-btn text-[#e7c888]'
+                      ? 'glass-panel-active text-cyan-200'
+                      : 'glass-btn text-slate-200'
                   }`}
                 >
                   <Disc className="w-3.5 h-3.5" />
@@ -1340,7 +1373,7 @@ export const ExpandablePlayerSheet: React.FC<ExpandablePlayerSheetProps> = React
               <button
                 type="button"
                 onClick={() => setShowOriginalArtModal(false)}
-                className="stone-panel-active py-2 px-3 rounded-xl text-[#f7e7be] text-xs font-bold active:scale-95 transition"
+                className="glass-panel-active py-2 px-3 rounded-xl text-cyan-200 text-xs font-bold active:scale-95 transition"
               >
                 Done
               </button>

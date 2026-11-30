@@ -17,7 +17,6 @@ import { PredictiveBackContainer, PredictiveBackHandle } from './PredictiveBackC
 import { FastScroller } from './FastScroller';
 import { useDragPick } from '../hooks/useDragPick';
 import { SmartPickBar, SmartPickBatchActions } from './SmartPickBar';
-import { MedievalFolderIcon } from './MedievalIcons';
 
 interface FoldersViewProps {
   tracks: Track[];
@@ -177,15 +176,15 @@ export const FoldersView: React.FC<FoldersViewProps> = React.memo(({
                 handleCloseFolder();
               }
             }}
-            className="iron-crest-btn p-2 rounded-xl text-[#d4a853] min-w-[44px] min-h-[44px] flex items-center justify-center"
+            className="glass-btn p-2 rounded-xl text-cyan-300 min-w-[44px] min-h-[44px] flex items-center justify-center"
             aria-label="Back to Internal Storage"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
         ) : (
-          <MedievalFolderIcon className="w-5 h-5 text-[#d4a853] flex-shrink-0" />
+          <Folder className="w-5 h-5 text-cyan-400 flex-shrink-0" />
         )}
-        <h2 className="font-medieval text-base font-bold medieval-gold-text truncate">
+        <h2 className="text-base font-bold text-slate-100 truncate">
           {folder ? folder.label : 'Internal Storage'}
         </h2>
       </div>
@@ -196,7 +195,7 @@ export const FoldersView: React.FC<FoldersViewProps> = React.memo(({
           triggerHaptic(10);
           onOpenSettings();
         }}
-        className="iron-crest-btn p-2 rounded-xl text-[#d4a853] min-w-[44px] min-h-[44px] flex items-center justify-center"
+        className="glass-btn p-2 rounded-xl text-slate-300 hover:text-white min-w-[44px] min-h-[44px] flex items-center justify-center"
         title="Folder & Scanner Settings"
         aria-label="Folder Settings"
       >
@@ -210,24 +209,24 @@ export const FoldersView: React.FC<FoldersViewProps> = React.memo(({
       {renderFolderHeader(null)}
 
       {/* Path Breadcrumb & Summary Row */}
-      <div className="px-1 pb-3 border-b border-[#3a3027] flex items-center justify-between gap-2 relative">
+      <div className="px-1 pb-3 border-b border-white/10 flex items-center justify-between gap-2 relative">
         <div>
-          <div className="text-xs text-[#9e8d74] truncate max-w-[260px] sm:max-w-md">
+          <div className="text-xs text-slate-400 truncate max-w-[260px] sm:max-w-md">
             Internal Storage
           </div>
-          <div className="mt-1.5 flex items-center gap-2 text-xs text-[#d6c5aa] font-medium tabular-nums">
+          <div className="mt-1.5 flex items-center gap-2 text-xs text-slate-200 font-medium tabular-nums">
             <span>
               {folderGroups.length} subfolders, {tracks.length} songs
             </span>
-            <span className="text-[#5c4935]">|</span>
-            <span className="inline-flex items-center gap-1 font-mono text-[#c5b396]">
-              <Clock className="w-3.5 h-3.5 text-[#d4a853]" />
+            <span className="text-slate-600">|</span>
+            <span className="inline-flex items-center gap-1 font-mono text-slate-300">
+              <Clock className="w-3.5 h-3.5 text-cyan-400" />
               {formatDurationHMS(totalDurationAll)}
             </span>
           </div>
         </div>
 
-        {/* Carved Action Pill */}
+        {/* Folder Actions Button */}
         <div className="relative">
           <button
             type="button"
@@ -235,7 +234,7 @@ export const FoldersView: React.FC<FoldersViewProps> = React.memo(({
               triggerHaptic(10);
               setMenuOpen((p) => !p);
             }}
-            className="iron-crest-btn w-9 h-8 rounded-lg text-[#d4a853] flex items-center justify-center transition active:scale-95"
+            className="glass-btn w-9 h-8 rounded-lg text-slate-200 flex items-center justify-center transition active:scale-95"
             title="Folder actions"
             aria-label="Folder actions"
           >
@@ -243,16 +242,16 @@ export const FoldersView: React.FC<FoldersViewProps> = React.memo(({
           </button>
 
           {menuOpen && !activeFolder && (
-            <div className="absolute right-0 top-10 z-40 w-52 rounded-xl stone-panel border border-[#5c4935] shadow-2xl p-1.5 text-xs text-[#efe4cc]">
+            <div className="absolute right-0 top-10 z-40 w-52 rounded-xl glass-panel border border-white/15 shadow-2xl p-1.5 text-xs text-slate-100">
               <button
                 type="button"
                 onClick={() => {
                   setMenuOpen(false);
                   onOpenImporter();
                 }}
-                className="w-full px-3 py-2.5 rounded-lg hover:bg-[#d4a853]/10 flex items-center gap-2.5 text-left"
+                className="w-full px-3 py-2.5 rounded-lg hover:bg-white/10 flex items-center gap-2.5 text-left"
               >
-                <FolderPlus className="w-4 h-4 text-[#d4a853]" />
+                <FolderPlus className="w-4 h-4 text-cyan-400" />
                 <span>Scan Music Folder</span>
               </button>
               <button
@@ -261,9 +260,9 @@ export const FoldersView: React.FC<FoldersViewProps> = React.memo(({
                   setMenuOpen(false);
                   onOpenSort();
                 }}
-                className="w-full px-3 py-2.5 rounded-lg hover:bg-[#d4a853]/10 flex items-center gap-2.5 text-left"
+                className="w-full px-3 py-2.5 rounded-lg hover:bg-white/10 flex items-center gap-2.5 text-left"
               >
-                <SortAsc className="w-4 h-4 text-[#d4a853]" />
+                <SortAsc className="w-4 h-4 text-cyan-400" />
                 <span>Sort folders by...</span>
               </button>
             </div>
@@ -283,47 +282,47 @@ export const FoldersView: React.FC<FoldersViewProps> = React.memo(({
                 setSelectedFolderPath(folder.fullPath);
                 setListSearch('');
               }}
-              className="w-full px-3 py-3 rounded-xl stone-panel hover:border-[#d4a853]/65 flex items-center justify-between gap-3 transition text-left min-h-[54px]"
+              className="w-full px-3 py-3 rounded-xl glass-panel hover:border-cyan-400/55 flex items-center justify-between gap-3 transition text-left min-h-[54px]"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <span className="w-9 h-9 rounded-lg iron-crest-btn flex items-center justify-center flex-shrink-0">
-                  <Folder className="w-5 h-5 text-[#d4a853]" />
+                <span className="w-9 h-9 rounded-lg glass-btn flex items-center justify-center flex-shrink-0">
+                  <Folder className="w-5 h-5 text-cyan-400" />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-[#f5ebd6] truncate">
+                  <div className="text-sm font-semibold text-slate-100 truncate">
                     {folder.label}
                   </div>
-                  <div className="text-[10px] text-[#8d7c63] truncate">{folder.fullPath}</div>
+                  <div className="text-[10px] text-slate-400 truncate">{folder.fullPath}</div>
                 </div>
               </div>
-              <div className="text-[11px] text-[#c5b396] font-mono flex-shrink-0 tabular-nums">
+              <div className="text-[11px] text-slate-300 font-mono flex-shrink-0 tabular-nums">
                 {folder.tracks.length} {folder.tracks.length === 1 ? 'song' : 'songs'}
               </div>
             </button>
           ))
         ) : (
-          <div className="col-span-full py-12 text-center rounded-xl stone-panel text-xs text-[#9e8d74]">
+          <div className="col-span-full py-12 text-center rounded-xl glass-panel text-xs text-slate-400">
             No folders match &ldquo;{listSearch}&rdquo;.
           </div>
         )}
       </div>
 
-      {/* Bottom Gothic List Search Bar */}
-      <div className="mt-3 pt-2 border-t border-[#3a3027]">
-        <div className="gothic-search-shell rounded-xl relative flex items-center">
-          <Search className="w-4 h-4 absolute left-3 text-[#d4a853] pointer-events-none" />
+      {/* Bottom List Search Bar */}
+      <div className="mt-3 pt-2 border-t border-white/10">
+        <div className="modern-search-shell rounded-xl relative flex items-center">
+          <Search className="w-4 h-4 absolute left-3 text-cyan-400 pointer-events-none" />
           <input
             type="text"
             value={listSearch}
             onChange={(e) => setListSearch(e.target.value)}
             placeholder="Search in this list..."
-            className="w-full bg-transparent py-2.5 pl-10 pr-4 text-xs text-[#f7ebd1] placeholder-[#9c896d] focus:outline-none"
+            className="w-full bg-transparent py-2.5 pl-10 pr-4 text-xs text-slate-100 placeholder-slate-400 focus:outline-none"
           />
           {listSearch && (
             <button
               type="button"
               onClick={() => setListSearch('')}
-              className="absolute right-3 text-[11px] text-[#d4a853] hover:text-white"
+              className="absolute right-3 text-[11px] text-cyan-300 hover:text-white"
             >
               Clear
             </button>
@@ -337,16 +336,16 @@ export const FoldersView: React.FC<FoldersViewProps> = React.memo(({
     <div className="flex flex-col min-h-[68vh] relative">
       {renderFolderHeader(activeFolder)}
 
-      <div className="px-1 pb-3 border-b border-[#3a3027] flex items-center justify-between gap-2 relative">
+      <div className="px-1 pb-3 border-b border-white/10 flex items-center justify-between gap-2 relative">
         <div>
-          <div className="text-xs text-[#9e8d74] truncate max-w-[260px] sm:max-w-md">
+          <div className="text-xs text-slate-400 truncate max-w-[260px] sm:max-w-md">
             {activeFolder.fullPath}
           </div>
-          <div className="mt-1.5 flex items-center gap-2 text-xs text-[#d6c5aa] font-medium tabular-nums">
+          <div className="mt-1.5 flex items-center gap-2 text-xs text-slate-200 font-medium tabular-nums">
             <span>{activeFolder.tracks.length} songs</span>
-            <span className="text-[#5c4935]">|</span>
-            <span className="inline-flex items-center gap-1 font-mono text-[#c5b396]">
-              <Clock className="w-3.5 h-3.5 text-[#d4a853]" />
+            <span className="text-slate-600">|</span>
+            <span className="inline-flex items-center gap-1 font-mono text-slate-300">
+              <Clock className="w-3.5 h-3.5 text-cyan-400" />
               {formatDurationHMS(activeFolder.totalDuration)}
             </span>
           </div>
@@ -357,7 +356,7 @@ export const FoldersView: React.FC<FoldersViewProps> = React.memo(({
             <button
               type="button"
               onClick={dragPick.enterPickMode}
-              className="iron-crest-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-[#e7c888]"
+              className="glass-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-200"
             >
               Pick
             </button>
@@ -368,7 +367,7 @@ export const FoldersView: React.FC<FoldersViewProps> = React.memo(({
               triggerHaptic(12);
               onPlayFolder(filteredFolderTracks);
             }}
-            className="stone-panel-active px-3.5 py-2 rounded-xl text-[#f7e7be] text-xs font-bold flex items-center gap-1.5"
+            className="glass-panel-active px-3.5 py-2 rounded-xl text-cyan-200 text-xs font-bold flex items-center gap-1.5"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
             <span>Play All</span>
@@ -454,15 +453,15 @@ export const FoldersView: React.FC<FoldersViewProps> = React.memo(({
         ))}
       </div>
 
-      <div className="mt-3 pt-2 border-t border-[#3a3027]">
-        <div className="gothic-search-shell rounded-xl relative flex items-center">
-          <Search className="w-4 h-4 absolute left-3 text-[#d4a853] pointer-events-none" />
+      <div className="mt-3 pt-2 border-t border-white/10">
+        <div className="modern-search-shell rounded-xl relative flex items-center">
+          <Search className="w-4 h-4 absolute left-3 text-cyan-400 pointer-events-none" />
           <input
             type="text"
             value={listSearch}
             onChange={(e) => setListSearch(e.target.value)}
             placeholder={`Search in ${activeFolder.label}...`}
-            className="w-full bg-transparent py-2.5 pl-10 pr-4 text-xs text-[#f7ebd1] placeholder-[#9c896d] focus:outline-none"
+            className="w-full bg-transparent py-2.5 pl-10 pr-4 text-xs text-slate-100 placeholder-slate-400 focus:outline-none"
           />
         </div>
       </div>

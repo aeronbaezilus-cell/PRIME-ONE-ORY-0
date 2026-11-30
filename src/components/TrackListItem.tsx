@@ -99,24 +99,18 @@ export const TrackListItem: React.FC<TrackListItemProps> = React.memo(({
         if (pickIndex !== undefined) e.preventDefault();
       }}
       style={
-        isPicked
+        isPicked || isCurrent
           ? {
               borderColor: 'var(--prime-accent)',
               background:
-                'linear-gradient(180deg, rgba(102, 22, 29, 0.72) 0%, rgba(28, 11, 15, 0.94) 100%)',
-            }
-          : isCurrent
-          ? {
-              borderColor: 'var(--prime-accent)',
-              background:
-                'linear-gradient(180deg, rgba(84, 17, 23, 0.72) 0%, rgba(24, 11, 14, 0.94) 100%)',
+                'linear-gradient(135deg, color-mix(in srgb, var(--prime-accent) 22%, rgba(9, 14, 26, 0.72)) 0%, rgba(7, 11, 20, 0.85) 100%)',
             }
           : undefined
       }
       className={`prime-card relative group p-3 rounded-xl border transition-colors duration-150 cursor-pointer flex flex-col gap-2 select-none ${
         isPicked || isCurrent
-          ? 'shadow-md'
-          : 'stone-panel hover:border-[#d4a853]/60'
+          ? 'shadow-md backdrop-blur-md'
+          : 'glass-panel hover:border-cyan-400/50'
       }`}
     >
       {/* Top Row: Pick Drag Rail + Cover Art, Metadata, Controls */}
@@ -133,17 +127,17 @@ export const TrackListItem: React.FC<TrackListItemProps> = React.memo(({
               className="flex items-center gap-2 flex-shrink-0 pr-1 py-0.5 cursor-grab active:cursor-grabbing"
               title="Drag finger vertically to sweep dozens"
             >
-              <GripVertical className="w-4 h-4 text-[#d4a853]/85 flex-shrink-0" />
+              <GripVertical className="w-4 h-4 text-cyan-400/85 flex-shrink-0" />
               <div
                 className={`w-5 h-5 rounded-md border flex items-center justify-center transition ${
                   isPicked
-                    ? 'bg-[#d4a853] border-[#f4e2b8] text-[#09080b]'
-                    : 'bg-black/45 border-[#5a4a38] text-transparent'
+                    ? 'bg-cyan-400 border-cyan-200 text-slate-950'
+                    : 'bg-black/45 border-white/25 text-transparent'
                 }`}
               >
                 <Check className="w-3.5 h-3.5 stroke-[3]" />
               </div>
-              <div className={`relative w-11 h-11 ${artShapeClass} overflow-hidden bg-[#0a090d] flex-shrink-0 border border-[#5f4d37]`}>
+              <div className={`relative w-11 h-11 ${artShapeClass} overflow-hidden bg-slate-950 flex-shrink-0 border border-white/15`}>
                 <img
                   src={track.coverUrl || './icon.svg'}
                   alt={track.title}
@@ -155,7 +149,7 @@ export const TrackListItem: React.FC<TrackListItemProps> = React.memo(({
               </div>
             </div>
           ) : (
-            <div className={`relative w-12 h-12 ${artShapeClass} overflow-hidden bg-[#0a090d] flex-shrink-0 border border-[#5f4d37] shadow-inner`}>
+            <div className={`relative w-12 h-12 ${artShapeClass} overflow-hidden bg-slate-950 flex-shrink-0 border border-white/15 shadow-inner`}>
               <img
                 src={track.coverUrl || './icon.svg'}
                 alt={track.title}
@@ -165,9 +159,9 @@ export const TrackListItem: React.FC<TrackListItemProps> = React.memo(({
                 className="w-full h-full object-cover"
               />
               {isCurrent && isPlaying && (
-                <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                <div className="absolute inset-0 bg-black/45 flex items-center justify-center">
                   <span
-                    className="w-2.5 h-2.5 rounded-full ring-2 ring-[#f4e2b8]/45"
+                    className="w-2.5 h-2.5 rounded-full ring-2 ring-white/50"
                     style={{ backgroundColor: 'var(--prime-accent)' }}
                   />
                 </div>
@@ -180,14 +174,14 @@ export const TrackListItem: React.FC<TrackListItemProps> = React.memo(({
               <h4
                 style={isCurrent ? { color: 'var(--prime-accent)' } : undefined}
                 className={`text-xs sm:text-sm font-bold truncate ${
-                  isCurrent ? '' : 'text-[#f3e6c8] group-hover:text-[#fae8be]'
+                  isCurrent ? '' : 'text-slate-100 group-hover:text-white'
                 }`}
               >
                 {track.title}
               </h4>
               {track.driveFileId && (
                 <span
-                  className="text-[10px] text-[#c9a45c] font-medium flex items-center gap-0.5 flex-shrink-0"
+                  className="text-[10px] text-cyan-300 font-medium flex items-center gap-0.5 flex-shrink-0"
                   title="Stored in Google Drive"
                 >
                   <Cloud className="w-2.5 h-2.5" />
@@ -196,11 +190,11 @@ export const TrackListItem: React.FC<TrackListItemProps> = React.memo(({
               )}
             </div>
 
-            <div className="text-[11px] text-[#ab956f] truncate mt-0.5 flex items-center gap-1.5">
+            <div className="text-[11px] text-slate-400 truncate mt-0.5 flex items-center gap-1.5">
               <span className="truncate">{track.artist}</span>
               {track.album && (
                 <>
-                  <span className="text-[#5e4f3b]">·</span>
+                  <span className="text-slate-600">·</span>
                   <span className="truncate">{track.album}</span>
                 </>
               )}
@@ -213,7 +207,7 @@ export const TrackListItem: React.FC<TrackListItemProps> = React.memo(({
           className="flex items-center gap-0.5 flex-shrink-0"
           onClick={(e) => e.stopPropagation()}
         >
-          <span className="text-[11px] font-mono text-[#a38b61] mr-1 hidden sm:inline tabular-nums">
+          <span className="text-[11px] font-mono text-slate-400 mr-1 hidden sm:inline tabular-nums">
             {formatDuration(track.duration)}
           </span>
 
@@ -222,8 +216,8 @@ export const TrackListItem: React.FC<TrackListItemProps> = React.memo(({
             onClick={() => onToggleFavorite(track.id)}
             className={`prime-icon-btn p-2 rounded-full transition active:scale-90 min-w-[38px] min-h-[38px] flex items-center justify-center ${
               track.isFavorite
-                ? 'text-[#d9464f]'
-                : 'text-[#9e8760] hover:text-[#f0d594]'
+                ? 'text-rose-400'
+                : 'text-slate-400 hover:text-white'
             }`}
             aria-label="Toggle favorite"
           >
@@ -236,7 +230,7 @@ export const TrackListItem: React.FC<TrackListItemProps> = React.memo(({
               triggerHaptic(10);
               onEditTags(track);
             }}
-            className="prime-icon-btn p-2 rounded-full text-[#9e8760] hover:text-[#f0d594] transition min-w-[38px] min-h-[38px] flex items-center justify-center"
+            className="prime-icon-btn p-2 rounded-full text-slate-400 hover:text-white transition min-w-[38px] min-h-[38px] flex items-center justify-center"
             title="Edit tags & cover art"
             aria-label="Edit tags"
           >
@@ -250,23 +244,23 @@ export const TrackListItem: React.FC<TrackListItemProps> = React.memo(({
                 triggerHaptic(10);
                 setMenuOpen((prev) => !prev);
               }}
-              className="prime-icon-btn p-2 rounded-full text-[#9e8760] hover:text-[#f7e7be] transition min-w-[38px] min-h-[38px] flex items-center justify-center"
+              className="prime-icon-btn p-2 rounded-full text-slate-400 hover:text-white transition min-w-[38px] min-h-[38px] flex items-center justify-center"
               aria-label="More track options"
             >
               <MoreVertical className="w-4 h-4" />
             </button>
 
             {menuOpen && (
-              <div className="absolute right-0 top-10 z-40 w-52 rounded-xl stone-panel border-[#5c4935] shadow-2xl p-1.5 text-xs text-[#f3e6c8]">
+              <div className="absolute right-0 top-10 z-40 w-52 rounded-xl glass-panel border-white/15 shadow-2xl p-1.5 text-xs text-slate-100">
                 <button
                   type="button"
                   onClick={() => {
                     setMenuOpen(false);
                     onAddToQueue(track);
                   }}
-                  className="w-full px-3 py-2 rounded-lg hover:bg-[#d4a853]/15 flex items-center gap-2 text-left"
+                  className="w-full px-3 py-2 rounded-lg hover:bg-white/10 flex items-center gap-2 text-left"
                 >
-                  <ListPlus className="w-3.5 h-3.5 text-[#d4a853]" />
+                  <ListPlus className="w-3.5 h-3.5 text-cyan-400" />
                   <span>Add to Queue</span>
                 </button>
 
@@ -276,9 +270,9 @@ export const TrackListItem: React.FC<TrackListItemProps> = React.memo(({
                     setMenuOpen(false);
                     onEditTags(track);
                   }}
-                  className="w-full px-3 py-2 rounded-lg hover:bg-[#d4a853]/15 flex items-center gap-2 text-left"
+                  className="w-full px-3 py-2 rounded-lg hover:bg-white/10 flex items-center gap-2 text-left"
                 >
-                  <Tag className="w-3.5 h-3.5 text-[#d4a853]" />
+                  <Tag className="w-3.5 h-3.5 text-cyan-400" />
                   <span>Edit Tags &amp; Cover Art</span>
                 </button>
 
@@ -289,16 +283,16 @@ export const TrackListItem: React.FC<TrackListItemProps> = React.memo(({
                       setMenuOpen(false);
                       onUploadToDrive(track);
                     }}
-                    className="w-full px-3 py-2 rounded-lg hover:bg-[#d4a853]/15 flex items-center gap-2 text-left"
+                    className="w-full px-3 py-2 rounded-lg hover:bg-white/10 flex items-center gap-2 text-left"
                   >
-                    <UploadCloud className="w-3.5 h-3.5 text-[#d4a853]" />
+                    <UploadCloud className="w-3.5 h-3.5 text-cyan-400" />
                     <span>Upload to Google Drive</span>
                   </button>
                 )}
 
                 {playlists.length > 0 && (
-                  <div className="my-1 pt-1 border-t border-[#3a2f25]">
-                    <div className="px-3 py-1 text-[10px] font-semibold uppercase text-[#9e8760]">
+                  <div className="my-1 pt-1 border-t border-white/10">
+                    <div className="px-3 py-1 text-[10px] font-semibold uppercase text-slate-400">
                       Add to playlist
                     </div>
                     {playlists.slice(0, 4).map((pl) => {
@@ -311,10 +305,10 @@ export const TrackListItem: React.FC<TrackListItemProps> = React.memo(({
                             setMenuOpen(false);
                             onAddToPlaylist(pl.id, track.id);
                           }}
-                          className="w-full px-3 py-1.5 rounded-lg hover:bg-[#d4a853]/15 flex items-center justify-between text-left"
+                          className="w-full px-3 py-1.5 rounded-lg hover:bg-white/10 flex items-center justify-between text-left"
                         >
                           <span className="truncate">{pl.name}</span>
-                          {inPl && <Check className="w-3 h-3 text-[#d4a853] flex-shrink-0" />}
+                          {inPl && <Check className="w-3 h-3 text-cyan-400 flex-shrink-0" />}
                         </button>
                       );
                     })}
@@ -328,7 +322,7 @@ export const TrackListItem: React.FC<TrackListItemProps> = React.memo(({
                       setMenuOpen(false);
                       onDeleteLocal(track.id);
                     }}
-                    className="w-full px-3 py-2 rounded-lg hover:bg-red-500/20 text-red-300 flex items-center gap-2 text-left mt-1 border-t border-[#3a2f25]"
+                    className="w-full px-3 py-2 rounded-lg hover:bg-red-500/20 text-red-300 flex items-center gap-2 text-left mt-1 border-t border-white/10"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Delete from device</span>

@@ -7,7 +7,6 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import {
   Music,
   Search,
-  Keyboard,
   ArrowLeft,
   X,
   MoreVertical,
@@ -28,18 +27,13 @@ import {
   ScanSearch,
   CheckSquare,
   Loader2,
+  ListMusic,
+  Library,
+  Folder,
+  Users,
+  Tag,
+  Disc3,
 } from 'lucide-react';
-import {
-  MedievalQueueIcon,
-  MedievalPlayShieldIcon,
-  MedievalLibraryIcon,
-  MedievalFolderIcon,
-  MedievalArtistIcon,
-  MedievalTagIcon,
-  MedievalAlbumIcon,
-  MedievalSearchIcon,
-} from './components/MedievalIcons';
-import { GothicKeyboard } from './components/GothicKeyboard';
 import { User } from 'firebase/auth';
 import {
   Track,
@@ -213,7 +207,6 @@ export default function App() {
   const [toast, setToast] = useState<{ msg: string; kind?: 'info' | 'error' } | null>(null);
   const [isScanningPhone, setIsScanningPhone] = useState(false);
   const [scanStatusMsg, setScanStatusMsg] = useState('');
-  const [showGothicKeyboard, setShowGothicKeyboard] = useState(false);
 
   // Preferences & Config
   const [eqSettings, setEqSettings] = useState<EqualizerSettings>(DEFAULT_EQ);
@@ -376,27 +369,41 @@ export default function App() {
           ...cleanCustomThemes.map((t) => t.id),
           ...LANDSCAPE_THEMES.map((t) => t.id),
         ]);
-        const hasMigratedMedieval = localStorage.getItem('prime_medieval_theme_v1') === '1';
-        const hasCustomWallpapers =
-          Boolean(storedLandscape.themeWallpapers) &&
-          Object.keys(storedLandscape.themeWallpapers || {}).length > 0;
+        const hasMigratedHdArt = localStorage.getItem('prime_hd_art_theme_v2') === '1';
 
         let normalizedLandscape: LandscapeThemeConfig;
-        if (
-          !hasMigratedMedieval &&
-          storedLandscape.activeThemeId === 'obsidian-dark' &&
-          !hasCustomWallpapers
-        ) {
-          normalizedLandscape = DEFAULT_LANDSCAPE_CONFIG;
-          saveSettingsToDB('landscapeThemeConfig', DEFAULT_LANDSCAPE_CONFIG).catch(() => {});
-          localStorage.setItem('prime_medieval_theme_v1', '1');
+        if (!hasMigratedHdArt) {
+          normalizedLandscape = {
+            ...DEFAULT_LANDSCAPE_CONFIG,
+            themeWallpapers: storedLandscape.themeWallpapers || {},
+            useAlbumArtFallback: true,
+            blur: 0,
+            dim: 0.4,
+            enableAtmosphericEffects: false,
+            diyStyle: {
+              ...DEFAULT_DIY_STYLE,
+              screenStyle: 'obsidian-glass',
+            },
+          };
+          saveSettingsToDB('landscapeThemeConfig', normalizedLandscape).catch(() => {});
+          localStorage.setItem('prime_hd_art_theme_v2', '1');
         } else {
-          if (!hasMigratedMedieval) {
-            localStorage.setItem('prime_medieval_theme_v1', '1');
-          }
-          normalizedLandscape = validThemeIds.has(storedLandscape.activeThemeId)
-            ? storedLandscape
-            : { ...storedLandscape, activeThemeId: LANDSCAPE_THEMES[0].id };
+          const safeThemeId = validThemeIds.has(storedLandscape.activeThemeId)
+            ? storedLandscape.activeThemeId
+            : LANDSCAPE_THEMES[0].id;
+          const safeScreenStyle =
+            (storedLandscape.diyStyle?.screenStyle as string) === 'medieval-iron'
+              ? 'obsidian-glass'
+              : storedLandscape.diyStyle?.screenStyle || 'obsidian-glass';
+          normalizedLandscape = {
+            ...storedLandscape,
+            activeThemeId: safeThemeId,
+            diyStyle: {
+              ...DEFAULT_DIY_STYLE,
+              ...(storedLandscape.diyStyle || {}),
+              screenStyle: safeScreenStyle,
+            },
+          };
         }
         setLandscapeConfig(normalizedLandscape);
 
@@ -1410,15 +1417,15 @@ export default function App() {
         currentTrackCover={currentTrack?.coverUrl}
       />
 
-      {/* Compact Sticky Top Chrome + Medieval 9-Icon Navigation Bar */}
-      <header className="prime-header sticky top-0 z-30 bg-[#100d12]/94 border-b border-[#3a3027] pt-safe shadow-lg">
-        {/* Top Brand & Quick Tools Row */}
+      {/* Compact Sticky Top Chrome + 9-Icon Navigation Bar */}
+      <header className="prime-header sticky top-0 z-30 bg-[#070b14]/75 backdrop-blur-xl border-b border-white/10 pt-safe shadow-lg">
+        {/* Top Brand & Quick Controls */}
         <div className="w-full max-w-[1920px] mx-auto px-3.5 sm:px-6 lg:px-10 pt-2 pb-1.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
               className="prime-icon-btn w-8 h-8 rounded-xl overflow-hidden shadow-lg flex-shrink-0 border"
               style={{
-                borderColor: `${effectiveAccentHex}90`,
+                borderColor: `${effectiveAccentHex}75`,
               }}
             >
               <img
@@ -1429,12 +1436,9 @@ export default function App() {
               />
             </div>
             <div className="min-w-0">
-              <div className="font-medieval text-sm font-bold tracking-wide medieval-gold-text truncate">
+              <div className="text-sm font-bold tracking-tight text-slate-100 truncate">
                 Prime One
               </div>
-              <p className="text-[10px] text-[#a69274] font-medium truncate">
-                Sanctuary Audio · 1080p PC &amp; Mobile
-              </p>
             </div>
           </div>
 
@@ -1447,34 +1451,34 @@ export default function App() {
                 setSettingsMenuOpen((p) => !p);
               }}
               style={{
-                borderColor: settingsMenuOpen ? effectiveAccentHex : `${effectiveAccentHex}55`,
+                borderColor: settingsMenuOpen ? effectiveAccentHex : undefined,
               }}
               className={`prime-icon-btn w-10 h-10 rounded-xl border transition flex items-center justify-center active:scale-95 ${
                 settingsMenuOpen
-                  ? 'stone-panel-active text-[#f7e7be]'
-                  : 'iron-crest-btn text-[#d4a853] hover:text-[#f7e7be]'
+                  ? 'glass-panel-active text-cyan-200'
+                  : 'glass-btn text-slate-200 hover:text-white'
               }`}
               title="Tools & Settings"
               aria-label="Tools and Settings Menu"
               aria-expanded={settingsMenuOpen}
             >
               {isScanningPhone ? (
-                <Loader2 className="w-5 h-5 animate-spin text-[#d4a853]" />
+                <Loader2 className="w-5 h-5 animate-spin text-cyan-400" />
               ) : (
                 <Settings className="w-5 h-5" />
               )}
             </button>
 
             {settingsMenuOpen && (
-              <div className="absolute right-0 top-12 z-50 w-64 rounded-2xl stone-panel border border-[#5c4935] shadow-2xl py-2 text-xs text-[#efe4cc]">
-                <div className="px-3.5 pb-1.5 mb-1 border-b border-[#3a3027] flex items-center justify-between">
-                  <span className="font-medieval text-[11px] font-bold tracking-wider medieval-gold-text uppercase">
+              <div className="absolute right-0 top-12 z-50 w-64 rounded-2xl glass-panel border border-white/15 shadow-2xl py-2 text-xs text-slate-200">
+                <div className="px-3.5 pb-1.5 mb-1 border-b border-white/10 flex items-center justify-between">
+                  <span className="text-[11px] font-bold tracking-wider text-slate-300 uppercase">
                     Quick Controls &amp; App
                   </span>
-                  <span className="text-[10px] text-[#9e8d74]">Prime One</span>
+                  <span className="text-[10px] text-slate-400">Prime One</span>
                 </div>
 
-                {/* ◐ Themes & DIY */}
+                {/* Themes & DIY */}
                 <button
                   type="button"
                   onClick={() => {
@@ -1482,13 +1486,13 @@ export default function App() {
                     setSettingsMenuOpen(false);
                     setIsLandscapeModalOpen(true);
                   }}
-                  className="w-full px-3.5 py-2.5 hover:bg-[#d4a853]/10 flex items-center justify-between gap-3 text-left"
+                  className="w-full px-3.5 py-2.5 hover:bg-white/10 flex items-center justify-between gap-3 text-left"
                 >
                   <span className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-lg iron-crest-btn flex items-center justify-center text-sm text-[#d4a853]">
+                    <span className="w-6 h-6 rounded-lg glass-btn flex items-center justify-center text-sm text-cyan-300">
                       ◐
                     </span>
-                    <span className="font-semibold text-[#f5ebd6]">Themes &amp; DIY Studio</span>
+                    <span className="font-semibold text-slate-100">Themes &amp; DIY Studio</span>
                   </span>
                 </button>
 
@@ -1500,17 +1504,17 @@ export default function App() {
                     handleQuickScanPhone();
                   }}
                   disabled={isScanningPhone}
-                  className="w-full px-3.5 py-2.5 hover:bg-[#d4a853]/10 flex items-center justify-between gap-3 text-left disabled:opacity-60"
+                  className="w-full px-3.5 py-2.5 hover:bg-white/10 flex items-center justify-between gap-3 text-left disabled:opacity-60"
                 >
                   <span className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-lg iron-crest-btn flex items-center justify-center text-[#d4a853]">
+                    <span className="w-6 h-6 rounded-lg glass-btn flex items-center justify-center text-cyan-300">
                       {isScanningPhone ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       ) : (
                         <ScanSearch className="w-3.5 h-3.5" />
                       )}
                     </span>
-                    <span className="font-semibold text-[#f5ebd6]">
+                    <span className="font-semibold text-slate-100">
                       {isScanningPhone ? 'Scanning Phone...' : 'Scan Phone Songs'}
                     </span>
                   </span>
@@ -1526,21 +1530,21 @@ export default function App() {
                       useAlbumArtFallback: !landscapeConfig.useAlbumArtFallback,
                     });
                   }}
-                  className="w-full px-3.5 py-2.5 hover:bg-[#d4a853]/10 flex items-center justify-between gap-3 text-left"
+                  className="w-full px-3.5 py-2.5 hover:bg-white/10 flex items-center justify-between gap-3 text-left"
                 >
                   <span className="flex items-center gap-3">
                     <span
                       className={`w-6 h-6 rounded-lg flex items-center justify-center ${
                         landscapeConfig.useAlbumArtFallback
-                          ? 'stone-panel-active text-[#f7e7be]'
-                          : 'iron-crest-btn text-[#d4a853]'
+                          ? 'glass-panel-active text-cyan-200'
+                          : 'glass-btn text-slate-300'
                       }`}
                     >
                       <ImageIcon className="w-3.5 h-3.5" />
                     </span>
-                    <span className="font-semibold text-[#f5ebd6]">Song Art Wallpaper</span>
+                    <span className="font-semibold text-slate-100">Song Art Background</span>
                   </span>
-                  <span className="text-[10px] font-semibold text-[#d4a853]">
+                  <span className="text-[10px] font-semibold text-cyan-300">
                     {landscapeConfig.useAlbumArtFallback ? 'On' : 'Off'}
                   </span>
                 </button>
@@ -1553,13 +1557,13 @@ export default function App() {
                     setSettingsMenuOpen(false);
                     setIsGeminiStudioOpen(true);
                   }}
-                  className="w-full px-3.5 py-2.5 hover:bg-[#d4a853]/10 flex items-center justify-between gap-3 text-left"
+                  className="w-full px-3.5 py-2.5 hover:bg-white/10 flex items-center justify-between gap-3 text-left"
                 >
                   <span className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-lg iron-crest-btn flex items-center justify-center text-[#d4a853]">
+                    <span className="w-6 h-6 rounded-lg glass-btn flex items-center justify-center text-cyan-300">
                       <AudioLines className="w-3.5 h-3.5" />
                     </span>
-                    <span className="font-semibold text-[#f5ebd6]">Voice AI Companion</span>
+                    <span className="font-semibold text-slate-100">Voice AI Companion</span>
                   </span>
                 </button>
 
@@ -1571,10 +1575,10 @@ export default function App() {
                     setSettingsMenuOpen(false);
                     setIsCloudModalOpen(true);
                   }}
-                  className="w-full px-3.5 py-2.5 hover:bg-[#d4a853]/10 flex items-center justify-between gap-3 text-left"
+                  className="w-full px-3.5 py-2.5 hover:bg-white/10 flex items-center justify-between gap-3 text-left"
                 >
                   <span className="flex items-center gap-3 min-w-0">
-                    <span className="w-6 h-6 rounded-lg iron-crest-btn flex items-center justify-center overflow-hidden flex-shrink-0 text-[#d4a853]">
+                    <span className="w-6 h-6 rounded-lg glass-btn flex items-center justify-center overflow-hidden flex-shrink-0 text-cyan-300">
                       {user?.photoURL ? (
                         <img
                           src={user.photoURL}
@@ -1586,7 +1590,7 @@ export default function App() {
                         <Cloud className="w-3.5 h-3.5" />
                       )}
                     </span>
-                    <span className="font-semibold text-[#f5ebd6] truncate">
+                    <span className="font-semibold text-slate-100 truncate">
                       {user ? (accessToken ? 'Google Cloud Sync' : 'Reconnect Cloud') : 'Google Cloud'}
                     </span>
                   </span>
@@ -1599,15 +1603,15 @@ export default function App() {
                     setSettingsMenuOpen(false);
                     pwaInstallRef.current?.openInstallPrompt();
                   }}
-                  className="w-full px-3.5 py-2.5 hover:bg-[#d4a853]/10 flex items-center justify-between gap-3 text-left"
+                  className="w-full px-3.5 py-2.5 hover:bg-white/10 flex items-center justify-between gap-3 text-left"
                 >
                   <span className="flex items-center gap-3">
                     <img
                       src="./windows-app-icon.png"
                       alt="Prime One App Icon"
-                      className="w-6 h-6 rounded-lg object-cover border border-[#d4a853]/50 flex-shrink-0"
+                      className="w-6 h-6 rounded-lg object-cover border border-white/20 flex-shrink-0"
                     />
-                    <span className="font-semibold text-[#f5ebd6]">Get App · Install</span>
+                    <span className="font-semibold text-slate-100">Get App · Install</span>
                   </span>
                 </button>
 
@@ -1619,12 +1623,12 @@ export default function App() {
                     setSettingsMenuOpen(false);
                     setIsSettingsOpen(true);
                   }}
-                  className="w-full px-3.5 py-2.5 mt-1 pt-2.5 border-t border-[#3a3027] hover:bg-[#d4a853]/10 flex items-center gap-3 text-left"
+                  className="w-full px-3.5 py-2.5 mt-1 pt-2.5 border-t border-white/10 hover:bg-white/10 flex items-center gap-3 text-left"
                 >
-                  <span className="w-6 h-6 rounded-lg stone-panel-active flex items-center justify-center text-[#f7e7be]">
+                  <span className="w-6 h-6 rounded-lg glass-panel-active flex items-center justify-center text-cyan-200">
                     <Settings className="w-3.5 h-3.5" />
                   </span>
-                  <span className="font-medieval text-[11px] font-bold tracking-wide text-[#f0d594]">
+                  <span className="text-[11px] font-bold tracking-wide text-cyan-200">
                     All Player Settings
                   </span>
                 </button>
@@ -1633,21 +1637,21 @@ export default function App() {
           </div>
         </div>
 
-        {/* Medieval 9-Icon Top Navigation Bar */}
+        {/* Modern 9-Icon Top Navigation Bar */}
         <nav
           aria-label="Main Player Sections"
-          className="w-full max-w-[1920px] mx-auto px-1 lg:px-10 flex items-center justify-between border-t border-[#2f271f] relative"
+          className="w-full max-w-[1920px] mx-auto px-1 lg:px-10 flex items-center justify-between border-t border-white/10 relative"
         >
           {(
             [
-              { id: 'queue', icon: MedievalQueueIcon, label: 'Queue' },
-              { id: 'now-playing', icon: MedievalPlayShieldIcon, label: 'Now Playing' },
-              { id: 'library', icon: MedievalLibraryIcon, label: 'Playlists' },
-              { id: 'folders', icon: MedievalFolderIcon, label: 'Folders' },
-              { id: 'artists', icon: MedievalArtistIcon, label: 'Artists' },
-              { id: 'tags', icon: MedievalTagIcon, label: 'Tags' },
-              { id: 'albums', icon: MedievalAlbumIcon, label: 'Albums' },
-              { id: 'songs', icon: MedievalSearchIcon, label: 'Search' },
+              { id: 'queue', icon: ListMusic, label: 'Queue' },
+              { id: 'now-playing', icon: Play, label: 'Now Playing' },
+              { id: 'library', icon: Library, label: 'Playlists' },
+              { id: 'folders', icon: Folder, label: 'Folders' },
+              { id: 'artists', icon: Users, label: 'Artists' },
+              { id: 'tags', icon: Tag, label: 'Tags' },
+              { id: 'albums', icon: Disc3, label: 'Albums' },
+              { id: 'songs', icon: Search, label: 'Search' },
             ] as const
           ).map((item) => {
             const Icon = item.icon;
@@ -1668,8 +1672,8 @@ export default function App() {
                 }}
                 className={`prime-icon-btn relative flex-1 py-2.5 lg:px-2 flex items-center justify-center gap-2 transition min-h-[44px] ${
                   isSelected
-                    ? 'text-[#f3d48c]'
-                    : 'text-[#8e7d67] hover:text-[#e5ca90]'
+                    ? 'text-cyan-300'
+                    : 'text-slate-400 hover:text-slate-100'
                 }`}
                 style={isSelected ? { color: effectiveAccentHex } : undefined}
                 title={item.label}
@@ -1677,25 +1681,28 @@ export default function App() {
               >
                 {isSelected && (
                   <span
-                    className="absolute inset-x-1.5 inset-y-1.5 rounded-lg border border-[#d4a853]/35 bg-gradient-to-b from-[#6d161e]/40 to-[#220a0d]/45 pointer-events-none"
+                    className="absolute inset-x-1.5 inset-y-1.5 rounded-lg border border-white/15 bg-white/10 pointer-events-none"
                     aria-hidden="true"
                   />
                 )}
                 <Icon className="w-5 h-5 relative z-10 flex-shrink-0" />
-                <span className="hidden lg:inline relative z-10 font-medieval text-[11px] font-bold tracking-wide truncate">
+                <span className="hidden lg:inline relative z-10 text-xs font-semibold tracking-wide truncate">
                   {item.label}
                 </span>
                 {isSelected && (
                   <span
-                    className="absolute bottom-0 left-1.5 right-1.5 h-[2.5px] rounded-t-full shadow-[0_0_8px_rgba(212,168,83,0.75)]"
-                    style={{ backgroundColor: effectiveAccentHex }}
+                    className="absolute bottom-0 left-1.5 right-1.5 h-[2.5px] rounded-t-full"
+                    style={{
+                      backgroundColor: effectiveAccentHex,
+                      boxShadow: `0 0 10px ${effectiveAccentHex}`,
+                    }}
                   />
                 )}
               </button>
             );
           })}
 
-          {/* 9th Icon: Overflow ⋮ Menu */}
+          {/* 9th Icon: Overflow Menu */}
           <div className="relative flex-1 flex justify-center">
             <button
               type="button"
@@ -1704,25 +1711,25 @@ export default function App() {
                 setSettingsMenuOpen(false);
                 setOverflowMenuOpen((p) => !p);
               }}
-              className="w-full py-2.5 flex items-center justify-center text-[#b7a382] hover:text-[#f0d594] transition min-h-[44px]"
+              className="w-full py-2.5 flex items-center justify-center text-slate-400 hover:text-slate-100 transition min-h-[44px]"
               title="More options"
               aria-label="Overflow menu"
             >
               <MoreVertical className="w-5 h-5" />
             </button>
 
-            {/* Medieval Stone Overflow Dropdown Menu */}
+            {/* Translucent Glass Overflow Dropdown Menu */}
             {overflowMenuOpen && (
-              <div className="absolute right-2 top-11 z-50 w-56 rounded-xl stone-panel border border-[#5c4935] shadow-2xl py-1.5 text-sm text-[#efe4cc]">
+              <div className="absolute right-2 top-11 z-50 w-56 rounded-xl glass-panel border border-white/15 shadow-2xl py-1.5 text-sm text-slate-200">
                 <button
                   type="button"
                   onClick={() => {
                     setOverflowMenuOpen(false);
                     setIsEQOpen(true);
                   }}
-                  className="w-full px-4 py-3 hover:bg-[#d4a853]/10 flex items-center gap-3.5 text-left"
+                  className="w-full px-4 py-3 hover:bg-white/10 flex items-center gap-3.5 text-left"
                 >
-                  <Sliders className="w-4 h-4 text-[#d4a853]" />
+                  <Sliders className="w-4 h-4 text-cyan-400" />
                   <span>Equalizer</span>
                 </button>
 
@@ -1732,9 +1739,9 @@ export default function App() {
                     setOverflowMenuOpen(false);
                     setIsSleepTimerOpen(true);
                   }}
-                  className="w-full px-4 py-3 hover:bg-[#d4a853]/10 flex items-center gap-3.5 text-left"
+                  className="w-full px-4 py-3 hover:bg-white/10 flex items-center gap-3.5 text-left"
                 >
-                  <Moon className="w-4 h-4 text-[#d4a853]" />
+                  <Moon className="w-4 h-4 text-cyan-400" />
                   <span>Sleep timer</span>
                 </button>
 
@@ -1744,9 +1751,9 @@ export default function App() {
                     setOverflowMenuOpen(false);
                     setIsGeminiStudioOpen(true);
                   }}
-                  className="w-full px-4 py-3 hover:bg-[#d4a853]/10 flex items-center gap-3.5 text-left"
+                  className="w-full px-4 py-3 hover:bg-white/10 flex items-center gap-3.5 text-left"
                 >
-                  <AudioLines className="w-4 h-4 text-[#d4a853]" />
+                  <AudioLines className="w-4 h-4 text-cyan-400" />
                   <span>Voice &amp; Chat</span>
                 </button>
 
@@ -1756,9 +1763,9 @@ export default function App() {
                     setOverflowMenuOpen(false);
                     setIsImporterOpen(true);
                   }}
-                  className="w-full px-4 py-3 hover:bg-[#d4a853]/10 flex items-center gap-3.5 text-left"
+                  className="w-full px-4 py-3 hover:bg-white/10 flex items-center gap-3.5 text-left"
                 >
-                  <RefreshCw className="w-4 h-4 text-[#d4a853]" />
+                  <RefreshCw className="w-4 h-4 text-cyan-400" />
                   <span>Scan</span>
                 </button>
 
@@ -1768,9 +1775,9 @@ export default function App() {
                     setOverflowMenuOpen(false);
                     setIsSettingsOpen(true);
                   }}
-                  className="w-full px-4 py-3 hover:bg-[#d4a853]/10 flex items-center gap-3.5 text-left"
+                  className="w-full px-4 py-3 hover:bg-white/10 flex items-center gap-3.5 text-left"
                 >
-                  <Settings className="w-4 h-4 text-[#d4a853]" />
+                  <Settings className="w-4 h-4 text-cyan-400" />
                   <span>Settings</span>
                 </button>
 
@@ -1790,9 +1797,9 @@ export default function App() {
                       );
                     }
                   }}
-                  className="w-full px-4 py-3 hover:bg-[#d4a853]/10 flex items-center gap-3.5 text-left"
+                  className="w-full px-4 py-3 hover:bg-white/10 flex items-center gap-3.5 text-left"
                 >
-                  <FileText className="w-4 h-4 text-[#d4a853]" />
+                  <FileText className="w-4 h-4 text-cyan-400" />
                   <span>Export HTML File</span>
                 </button>
 
@@ -1802,16 +1809,16 @@ export default function App() {
                     setOverflowMenuOpen(false);
                     setIsHelpOpen(true);
                   }}
-                  className="w-full px-4 py-3 hover:bg-[#d4a853]/10 flex items-center gap-3.5 text-left"
+                  className="w-full px-4 py-3 hover:bg-white/10 flex items-center gap-3.5 text-left"
                 >
-                  <HelpCircle className="w-4 h-4 text-[#d4a853]" />
+                  <HelpCircle className="w-4 h-4 text-cyan-400" />
                   <span>Help and info</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleCloseAppSession}
-                  className="w-full px-4 py-3 hover:bg-red-900/30 text-stone-100 flex items-center gap-3.5 text-left border-t border-[#3b3026] mt-1 pt-3"
+                  className="w-full px-4 py-3 hover:bg-red-500/20 text-slate-100 flex items-center gap-3.5 text-left border-t border-white/10 mt-1 pt-3"
                 >
                   <Power className="w-4 h-4 text-red-400" />
                   <span>Close app</span>
@@ -1825,8 +1832,8 @@ export default function App() {
       {/* Non-blocking Live Scan Progress & Toast Banners */}
       {isScanningPhone && scanStatusMsg && (
         <div className="w-full max-w-[1920px] mx-auto px-4 lg:px-10 pt-2 z-20">
-          <div className="px-3.5 py-2 rounded-xl border bg-[#1b1512]/95 border-[#d4a853]/55 text-[#f0d594] text-xs font-medium flex items-center gap-2">
-            <Loader2 className="w-4 h-4 animate-spin flex-shrink-0 text-[#d4a853]" />
+          <div className="px-3.5 py-2 rounded-xl border glass-panel border-cyan-400/40 text-cyan-100 text-xs font-medium flex items-center gap-2">
+            <Loader2 className="w-4 h-4 animate-spin flex-shrink-0 text-cyan-400" />
             <span className="truncate">{scanStatusMsg}</span>
           </div>
         </div>
@@ -1837,14 +1844,14 @@ export default function App() {
           <div
             className={`px-3.5 py-2 rounded-xl border text-xs font-medium flex items-center gap-2 ${
               toast.kind === 'error'
-                ? 'bg-red-950/92 border-red-500/45 text-red-200'
-                : 'stone-panel border-[#d4a853]/55 text-[#f3e6c8]'
+                ? 'bg-red-950/90 border-red-500/45 text-red-200'
+                : 'glass-panel border-cyan-400/35 text-slate-100'
             }`}
           >
             {toast.kind === 'error' ? (
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-[#d4a853]" />
+              <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-cyan-400" />
             )}
             <span className="truncate">{toast.msg}</span>
           </div>
@@ -1981,9 +1988,9 @@ export default function App() {
 
         {activeTab === 'songs' && (
           <div className="space-y-3">
-            {/* Gothic Search Bar + Smart Pick + Sort + Scan Phone */}
+            {/* Search Bar + Smart Pick + Sort + Scan Phone */}
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <div className="gothic-search-shell rounded-xl relative flex-1 flex items-center min-w-0 px-2.5 py-1.5">
+              <div className="modern-search-shell rounded-xl relative flex-1 flex items-center min-w-0 px-2.5 py-1.5">
                 {searchQuery ? (
                   <button
                     type="button"
@@ -1991,14 +1998,14 @@ export default function App() {
                       triggerHaptic(8);
                       setSearchQuery('');
                     }}
-                    className="p-1 mr-1 text-[#d4a853] hover:text-[#f7e7be] flex-shrink-0"
+                    className="p-1 mr-1 text-cyan-300 hover:text-white flex-shrink-0"
                     title="Clear search"
                     aria-label="Clear search"
                   >
                     <ArrowLeft className="w-4 h-4" />
                   </button>
                 ) : (
-                  <Search className="w-4 h-4 mr-2 text-[#d4a853] flex-shrink-0 pointer-events-none" />
+                  <Search className="w-4 h-4 mr-2 text-cyan-400 flex-shrink-0 pointer-events-none" />
                 )}
 
                 <input
@@ -2006,36 +2013,19 @@ export default function App() {
                   placeholder="Search by title, album, artist"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-transparent py-1 text-xs sm:text-sm text-[#f7ebd1] placeholder-[#9c896d] focus:outline-none min-w-0"
+                  className="w-full bg-transparent py-1 text-xs sm:text-sm text-slate-100 placeholder-slate-400 focus:outline-none min-w-0"
                 />
 
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="p-1 text-stone-400 hover:text-white flex-shrink-0"
+                    className="p-1 text-slate-400 hover:text-white flex-shrink-0"
                     aria-label="Reset search input"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
                 )}
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic(10);
-                    setShowGothicKeyboard((p) => !p);
-                  }}
-                  className={`ml-1 p-1.5 rounded-lg transition flex-shrink-0 ${
-                    showGothicKeyboard
-                      ? 'stone-panel-active text-[#f7e7be]'
-                      : 'text-[#b7a382] hover:text-[#f0d594] hover:bg-white/5'
-                  }`}
-                  title={showGothicKeyboard ? 'Hide Gothic Keyboard' : 'Open Gothic Keyboard'}
-                  aria-label="Toggle Gothic Keyboard"
-                >
-                  <Keyboard className="w-4 h-4" />
-                </button>
               </div>
 
               {displayedSongs.length > 0 && (
@@ -2046,14 +2036,14 @@ export default function App() {
                       ? songsDragPick.exitPickMode()
                       : songsDragPick.enterPickMode()
                   }
-                  className={`px-2.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1 flex-shrink-0 transition ${
+                  className={`px-2.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1 flex-shrink-0 transition whitespace-nowrap ${
                     songsDragPick.isPickMode
-                      ? 'stone-panel-active text-[#f7e7be]'
-                      : 'iron-crest-btn text-[#e7c888]'
+                      ? 'glass-panel-active text-cyan-200'
+                      : 'glass-btn text-slate-200'
                   }`}
                   title="Smart Pick (drag finger to pick dozens)"
                 >
-                  <CheckSquare className="w-3.5 h-3.5" />
+                  <CheckSquare className="w-3.5 h-3.5 text-cyan-400" />
                   <span className="hidden xs:inline sm:inline">Pick</span>
                 </button>
               )}
@@ -2061,41 +2051,32 @@ export default function App() {
               <button
                 type="button"
                 onClick={openSortModal}
-                className="iron-crest-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-stone-200 hover:text-[#f0d594] flex items-center gap-1 flex-shrink-0"
+                className="glass-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-200 hover:text-white flex items-center gap-1 flex-shrink-0 whitespace-nowrap"
                 title="Sort songs"
               >
-                <span className="font-medieval text-[11px]">Sort</span>
+                <span>Sort</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleQuickScanPhone}
                 disabled={isScanningPhone}
-                className="iron-crest-btn px-2.5 py-2 rounded-xl text-[#f0d594] text-xs font-bold flex items-center gap-1 flex-shrink-0"
+                className="glass-btn px-2.5 py-2 rounded-xl text-cyan-200 text-xs font-bold flex items-center gap-1 flex-shrink-0 whitespace-nowrap"
                 title="Auto-scan songs in your phone"
               >
-                <ScanSearch className="w-4 h-4 text-[#d4a853]" />
-                <span className="hidden sm:inline font-medieval text-[11px]">Scan</span>
+                <ScanSearch className="w-4 h-4 text-cyan-400" />
+                <span className="hidden sm:inline">Scan</span>
               </button>
 
               <button
                 type="button"
                 onClick={openImporterModal}
-                className="iron-crest-btn p-2 rounded-xl text-stone-300 hover:text-[#f0d594] flex-shrink-0"
+                className="glass-btn p-2 rounded-xl text-slate-300 hover:text-white flex-shrink-0"
                 title="Advanced Folder / File Importer"
               >
                 <FolderOpen className="w-4 h-4" />
               </button>
             </div>
-
-            {showGothicKeyboard && (
-              <GothicKeyboard
-                onInsert={(txt) => setSearchQuery((prev) => prev + txt)}
-                onBackspace={() => setSearchQuery((prev) => prev.slice(0, -1))}
-                onSubmitSearch={() => setShowGothicKeyboard(false)}
-                onClose={() => setShowGothicKeyboard(false)}
-              />
-            )}
 
             {songsDragPick.isPickMode && (
               <SmartPickBar
@@ -2159,8 +2140,8 @@ export default function App() {
                     }}
                     className={`px-3 py-1 rounded-lg text-xs whitespace-nowrap transition ${
                       isSel
-                        ? 'stone-panel-active text-[#f7e7be] font-bold'
-                        : 'stone-panel text-[#b8a586] hover:text-[#f0d594]'
+                        ? 'glass-panel-active text-cyan-200 font-bold'
+                        : 'glass-panel text-slate-300 hover:text-white'
                     }`}
                   >
                     {g}
@@ -2200,27 +2181,27 @@ export default function App() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12 px-4 rounded-2xl stone-panel">
-                <Music className="w-12 h-12 text-[#8c734b] mx-auto mb-3" />
-                <h3 className="font-medieval text-base font-bold medieval-gold-text">
-                  {tracks.length === 0 ? 'Your music vault is empty' : 'No songs match your search'}
+              <div className="text-center py-12 px-4 rounded-2xl glass-panel">
+                <Music className="w-12 h-12 text-cyan-400/70 mx-auto mb-3" />
+                <h3 className="text-base font-bold text-slate-100">
+                  {tracks.length === 0 ? 'Your music library is empty' : 'No songs match your search'}
                 </h3>
-                <p className="text-xs text-[#b5a387] mt-1">
+                <p className="text-xs text-slate-400 mt-1">
                   Tap Scan to automatically import songs with their original album art, or connect Google Drive.
                 </p>
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                   <button
                     type="button"
                     onClick={handleQuickScanPhone}
-                    className="stone-panel-active px-4 py-2.5 rounded-xl text-xs font-bold text-[#f7e7be] inline-flex items-center gap-2"
+                    className="glass-panel-active px-4 py-2.5 rounded-xl text-xs font-bold text-cyan-200 inline-flex items-center gap-2"
                   >
-                    <ScanSearch className="w-4 h-4 text-[#d4a853]" />
+                    <ScanSearch className="w-4 h-4 text-cyan-400" />
                     <span>Scan Phone Audio</span>
                   </button>
                   <button
                     type="button"
                     onClick={openImporterModal}
-                    className="iron-crest-btn px-4 py-2.5 rounded-xl text-xs font-semibold text-[#e7c888] inline-flex items-center gap-2"
+                    className="glass-btn px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-200 inline-flex items-center gap-2"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
                     <span>Pick Files</span>

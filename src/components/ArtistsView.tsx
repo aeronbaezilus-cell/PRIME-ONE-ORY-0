@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
-import { Search, SortAsc, ArrowLeft, Play } from 'lucide-react';
+import { Search, SortAsc, ArrowLeft, Play, ChevronRight } from 'lucide-react';
 import { Track, Playlist, SortOption } from '../types/music';
 import { formatDurationHMS, triggerHaptic } from '../services/audioEngine';
 import { TrackListItem } from './TrackListItem';
@@ -7,7 +7,6 @@ import { PredictiveBackContainer, PredictiveBackHandle } from './PredictiveBackC
 import { FastScroller } from './FastScroller';
 import { useDragPick } from '../hooks/useDragPick';
 import { SmartPickBar, SmartPickBatchActions } from './SmartPickBar';
-import { MedievalArtistIcon } from './MedievalIcons';
 
 type ArtistSubTab = 'artists' | 'album-artists' | 'composers';
 
@@ -128,7 +127,7 @@ export const ArtistsView: React.FC<ArtistsViewProps> = React.memo(({
 
   const detailArtistScreen = activeArtistGroup ? (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#3a3027]">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
@@ -140,16 +139,16 @@ export const ArtistsView: React.FC<ArtistsViewProps> = React.memo(({
                 handleCloseArtist();
               }
             }}
-            className="iron-crest-btn p-2 rounded-xl text-[#d4a853] min-w-[44px] min-h-[44px] flex items-center justify-center"
+            className="glass-btn p-2 rounded-xl text-cyan-300 min-w-[44px] min-h-[44px] flex items-center justify-center"
             aria-label="Back to Artists"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="min-w-0">
-            <h2 className="font-medieval text-base font-bold medieval-gold-text truncate">
+            <h2 className="text-base font-bold text-white truncate">
               {activeArtistGroup.name}
             </h2>
-            <div className="text-[11px] text-[#9e8d74] tabular-nums">
+            <div className="text-[11px] text-slate-400 tabular-nums">
               {activeArtistGroup.tracks.length} songs •{' '}
               {formatDurationHMS(activeArtistGroup.totalDuration)}
             </div>
@@ -161,7 +160,7 @@ export const ArtistsView: React.FC<ArtistsViewProps> = React.memo(({
             <button
               type="button"
               onClick={dragPick.enterPickMode}
-              className="iron-crest-btn px-3 py-2 rounded-xl text-xs font-semibold text-[#e7c888] min-h-[40px]"
+              className="glass-btn px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 min-h-[40px]"
             >
               Pick
             </button>
@@ -169,7 +168,7 @@ export const ArtistsView: React.FC<ArtistsViewProps> = React.memo(({
           <button
             type="button"
             onClick={() => onPlayArtist(activeArtistGroup.tracks)}
-            className="stone-panel-active px-3.5 py-2 rounded-xl text-[#f7e7be] text-xs font-bold flex items-center gap-1.5 min-h-[40px]"
+            className="glass-panel-active px-3.5 py-2 rounded-xl text-cyan-200 text-xs font-bold flex items-center gap-1.5 min-h-[40px]"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
             <span>Play All</span>
@@ -258,7 +257,7 @@ export const ArtistsView: React.FC<ArtistsViewProps> = React.memo(({
 
   const rootArtistsScreen = (
     <div className="space-y-3">
-      {/* Carved 3-Segment Tabs: Artists | Album-Artists | Composers */}
+      {/* 3-Segment Tabs: Artists | Album-Artists | Composers */}
       <div className="grid grid-cols-3 gap-1.5">
         {(
           [
@@ -277,10 +276,10 @@ export const ArtistsView: React.FC<ArtistsViewProps> = React.memo(({
                 setSubTab(tab.id);
                 setSelectedArtist(null);
               }}
-              className={`py-2 px-2 rounded-xl font-medieval text-[11px] sm:text-xs font-bold tracking-wide transition truncate ${
+              className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold tracking-wide transition truncate ${
                 active
-                  ? 'stone-panel-active text-[#f7e7be]'
-                  : 'stone-panel text-[#b8a586] hover:text-[#f0d594]'
+                  ? 'glass-panel-active text-cyan-200'
+                  : 'glass-panel text-slate-300 hover:text-white'
               }`}
             >
               {tab.label}
@@ -289,16 +288,16 @@ export const ArtistsView: React.FC<ArtistsViewProps> = React.memo(({
         })}
       </div>
 
-      {/* Gothic Search Bar + Carved Sort Button */}
+      {/* Search Bar + Sort Button */}
       <div className="flex items-center gap-2">
-        <div className="gothic-search-shell rounded-xl relative flex-1 flex items-center">
-          <Search className="w-4 h-4 absolute left-3 text-[#d4a853] pointer-events-none" />
+        <div className="modern-search-shell rounded-xl relative flex-1 flex items-center">
+          <Search className="w-4 h-4 absolute left-3 text-cyan-400 pointer-events-none" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={placeholderText}
-            className="w-full bg-transparent py-2.5 pl-9 pr-3 text-xs sm:text-sm text-[#f7ebd1] placeholder-[#9c896d] focus:outline-none"
+            className="w-full bg-transparent py-2.5 pl-9 pr-3 text-xs sm:text-sm text-slate-100 placeholder-slate-400 focus:outline-none"
           />
         </div>
         <button
@@ -307,7 +306,7 @@ export const ArtistsView: React.FC<ArtistsViewProps> = React.memo(({
             triggerHaptic(10);
             onOpenSort();
           }}
-          className="iron-crest-btn p-2.5 rounded-xl text-[#d4a853] min-w-[44px] min-h-[44px] flex items-center justify-center"
+          className="glass-btn p-2.5 rounded-xl text-cyan-300 min-w-[44px] min-h-[44px] flex items-center justify-center"
           title="Sort artists"
           aria-label="Sort artists"
         >
@@ -324,10 +323,10 @@ export const ArtistsView: React.FC<ArtistsViewProps> = React.memo(({
               triggerHaptic(10);
               setSelectedArtist(art.name);
             }}
-            className="w-full p-3 rounded-xl stone-panel hover:border-[#d4a853]/65 flex items-center justify-between gap-3 transition text-left"
+            className="w-full p-3 rounded-xl glass-panel hover:border-cyan-400/55 flex items-center justify-between gap-3 transition text-left"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 rounded-full overflow-hidden bg-[#1a151c] border border-[#5b4733] flex-shrink-0">
+              <div className="w-11 h-11 rounded-full overflow-hidden bg-slate-900 border border-white/15 flex-shrink-0">
                 <img
                   src={art.coverUrl}
                   alt={art.name}
@@ -338,19 +337,19 @@ export const ArtistsView: React.FC<ArtistsViewProps> = React.memo(({
                 />
               </div>
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-[#f5ebd6] truncate">{art.name}</div>
-                <div className="text-[11px] text-[#a69274] tabular-nums">
+                <div className="text-sm font-semibold text-slate-100 truncate">{art.name}</div>
+                <div className="text-[11px] text-slate-400 tabular-nums">
                   {art.tracks.length} {art.tracks.length === 1 ? 'song' : 'songs'} •{' '}
                   {formatDurationHMS(art.totalDuration)}
                 </div>
               </div>
             </div>
-            <MedievalArtistIcon className="w-4 h-4 text-[#a88d5e] flex-shrink-0" />
+            <ChevronRight className="w-4 h-4 text-slate-500 flex-shrink-0" />
           </button>
         ))}
 
         {filteredArtists.length === 0 && (
-          <div className="col-span-full py-10 text-center rounded-xl stone-panel text-xs text-[#9e8d74]">
+          <div className="col-span-full py-10 text-center rounded-xl glass-panel text-xs text-slate-400">
             No entries match &ldquo;{query}&rdquo;.
           </div>
         )}

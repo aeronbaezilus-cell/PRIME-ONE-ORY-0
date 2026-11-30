@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
-import { Search, SortAsc, Settings, ArrowLeft, Play, Shuffle } from 'lucide-react';
+import { Search, SortAsc, Settings, ArrowLeft, Play, Shuffle, Disc3 } from 'lucide-react';
 import { Track, Playlist, SortOption } from '../types/music';
 import { formatDurationHMS, triggerHaptic } from '../services/audioEngine';
 import { TrackListItem } from './TrackListItem';
@@ -7,7 +7,6 @@ import { PredictiveBackContainer, PredictiveBackHandle } from './PredictiveBackC
 import { FastScroller } from './FastScroller';
 import { useDragPick } from '../hooks/useDragPick';
 import { SmartPickBar, SmartPickBatchActions } from './SmartPickBar';
-import { MedievalAlbumIcon } from './MedievalIcons';
 
 interface AlbumsGridViewProps {
   tracks: Track[];
@@ -162,41 +161,42 @@ export const AlbumsGridView: React.FC<AlbumsGridViewProps> = React.memo(({
               handleCloseAlbum();
             }
           }}
-          className="iron-crest-btn p-2 rounded-xl text-[#d4a853] min-w-[44px] min-h-[44px] flex items-center justify-center"
+          className="glass-btn p-2 rounded-xl text-cyan-300 min-w-[44px] min-h-[44px] flex items-center justify-center"
           aria-label="Back to Albums"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <span className="font-medieval text-xs font-bold uppercase tracking-wider text-[#c5b396]">
+        <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
           Album Detail
         </span>
       </div>
 
       {/* Album Hero Banner */}
-      <div className="p-4 rounded-2xl stone-panel flex flex-col sm:flex-row items-center gap-4">
-        <div className="w-28 h-28 rounded-xl overflow-hidden ornate-artwork-frame flex-shrink-0">
+      <div className="p-4 rounded-2xl glass-panel flex flex-col sm:flex-row items-center gap-4">
+        <div className="w-28 h-28 rounded-xl overflow-hidden hd-artwork-frame flex-shrink-0">
           <img
             src={selectedAlbum.coverUrl}
             alt={selectedAlbum.name}
+            decoding="async"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover"
           />
         </div>
         <div className="flex-1 min-w-0 text-center sm:text-left">
-          <h2 className="font-medieval text-lg font-bold medieval-gold-text truncate">
+          <h2 className="text-lg font-bold text-white truncate">
             {selectedAlbum.name}
           </h2>
-          <p className="text-xs text-[#d4a853] font-semibold mt-0.5 truncate">
+          <p className="text-xs text-cyan-300 font-semibold mt-0.5 truncate">
             {selectedAlbum.artist} {selectedAlbum.year ? `• ${selectedAlbum.year}` : ''}
           </p>
-          <p className="text-[11px] text-[#9e8d74] font-mono tabular-nums mt-1">
+          <p className="text-[11px] text-slate-400 font-mono tabular-nums mt-1">
             {selectedAlbum.tracks.length} songs • {formatDurationHMS(selectedAlbum.totalDuration)}
           </p>
           <div className="mt-3 flex items-center justify-center sm:justify-start gap-2">
             <button
               type="button"
               onClick={() => onPlayAlbum(selectedAlbum.tracks, false)}
-              className="stone-panel-active px-4 py-2 rounded-xl text-[#f7e7be] text-xs font-bold flex items-center gap-1.5 min-h-[40px]"
+              className="glass-panel-active px-4 py-2 rounded-xl text-cyan-200 text-xs font-bold flex items-center gap-1.5 min-h-[40px]"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>Play</span>
@@ -204,7 +204,7 @@ export const AlbumsGridView: React.FC<AlbumsGridViewProps> = React.memo(({
             <button
               type="button"
               onClick={() => onPlayAlbum(selectedAlbum.tracks, true)}
-              className="iron-crest-btn px-4 py-2 rounded-xl text-[#e7c888] text-xs font-semibold flex items-center gap-1.5 min-h-[40px]"
+              className="glass-btn px-4 py-2 rounded-xl text-slate-200 text-xs font-semibold flex items-center gap-1.5 min-h-[40px]"
             >
               <Shuffle className="w-3.5 h-3.5" />
               <span>Shuffle</span>
@@ -213,7 +213,7 @@ export const AlbumsGridView: React.FC<AlbumsGridViewProps> = React.memo(({
               <button
                 type="button"
                 onClick={dragPick.enterPickMode}
-                className="iron-crest-btn px-3 py-2 rounded-xl text-xs font-semibold text-[#e7c888] min-h-[40px]"
+                className="glass-btn px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 min-h-[40px]"
               >
                 Pick
               </button>
@@ -296,16 +296,16 @@ export const AlbumsGridView: React.FC<AlbumsGridViewProps> = React.memo(({
 
   const rootAlbumsScreen = (
     <div className="space-y-3">
-      {/* Top Bar: Gothic Search an album... | Sort | Settings */}
+      {/* Top Bar: Search | Sort | Settings */}
       <div className="flex items-center gap-2">
-        <div className="gothic-search-shell rounded-xl relative flex-1 flex items-center">
-          <Search className="w-4 h-4 absolute left-3 text-[#d4a853] pointer-events-none" />
+        <div className="modern-search-shell rounded-xl relative flex-1 flex items-center">
+          <Search className="w-4 h-4 absolute left-3 text-cyan-400 pointer-events-none" />
           <input
             type="text"
             value={albumQuery}
             onChange={(e) => setAlbumQuery(e.target.value)}
             placeholder="Search an album..."
-            className="w-full bg-transparent py-2.5 pl-9 pr-3 text-xs sm:text-sm text-[#f7ebd1] placeholder-[#9c896d] focus:outline-none"
+            className="w-full bg-transparent py-2.5 pl-9 pr-3 text-xs sm:text-sm text-slate-100 placeholder-slate-400 focus:outline-none"
           />
         </div>
 
@@ -315,7 +315,7 @@ export const AlbumsGridView: React.FC<AlbumsGridViewProps> = React.memo(({
             triggerHaptic(10);
             onOpenSort();
           }}
-          className="iron-crest-btn p-2.5 rounded-xl text-[#d4a853] min-w-[44px] min-h-[44px] flex items-center justify-center"
+          className="glass-btn p-2.5 rounded-xl text-cyan-300 min-w-[44px] min-h-[44px] flex items-center justify-center"
           title="Sort albums by..."
           aria-label="Sort albums"
         >
@@ -328,7 +328,7 @@ export const AlbumsGridView: React.FC<AlbumsGridViewProps> = React.memo(({
             triggerHaptic(10);
             onOpenSettings();
           }}
-          className="iron-crest-btn p-2.5 rounded-xl text-[#d4a853] min-w-[44px] min-h-[44px] flex items-center justify-center"
+          className="glass-btn p-2.5 rounded-xl text-cyan-300 min-w-[44px] min-h-[44px] flex items-center justify-center"
           title="Album grid settings"
           aria-label="Album settings"
         >
@@ -336,7 +336,7 @@ export const AlbumsGridView: React.FC<AlbumsGridViewProps> = React.memo(({
         </button>
       </div>
 
-      {/* Ornate Framed Album Grid */}
+      {/* Album Art Grid */}
       {filteredAlbums.length > 0 ? (
         <div
           className={`grid gap-2.5 lg:gap-3.5 ${
@@ -353,19 +353,20 @@ export const AlbumsGridView: React.FC<AlbumsGridViewProps> = React.memo(({
                 triggerHaptic(12);
                 setSelectedAlbumName(alb.name);
               }}
-              className="group rounded-xl overflow-hidden stone-panel hover:border-[#d4a853]/70 shadow-md transition active:scale-95 flex flex-col text-left"
+              className="group rounded-xl overflow-hidden glass-panel hover:border-cyan-400/60 shadow-md transition active:scale-95 flex flex-col text-left"
             >
-              <div className="aspect-square w-full overflow-hidden bg-[#161218] border-b border-[#3b3025]">
+              <div className="aspect-square w-full overflow-hidden bg-slate-900 border-b border-white/10">
                 <img
                   src={alb.coverUrl}
                   alt={alb.name}
                   loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                 />
               </div>
               <div className="px-2 py-1.5 w-full">
-                <div className="text-[11px] font-semibold text-[#f5ebd6] truncate">
+                <div className="text-[11px] font-semibold text-slate-100 truncate">
                   {alb.name}
                 </div>
               </div>
@@ -373,8 +374,8 @@ export const AlbumsGridView: React.FC<AlbumsGridViewProps> = React.memo(({
           ))}
         </div>
       ) : (
-        <div className="py-12 text-center rounded-xl stone-panel text-xs text-[#9e8d74]">
-          <MedievalAlbumIcon className="w-10 h-10 text-[#8c734b] mx-auto mb-2" />
+        <div className="py-12 text-center rounded-xl glass-panel text-xs text-slate-400">
+          <Disc3 className="w-10 h-10 text-cyan-400/60 mx-auto mb-2" />
           No albums match &ldquo;{albumQuery}&rdquo;.
         </div>
       )}

@@ -83,7 +83,7 @@ export const WallpaperBackground: React.FC<WallpaperBackgroundProps> = React.mem
     `radial-gradient(circle at 25% 20%, ${hexToRgba(effectivePrimaryHex, 0.22)}, transparent 55%), linear-gradient(160deg, ${surfaceBaseHex} 0%, #05070d 100%)`;
 
   return (
-    <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden select-none">
+    <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden select-none bg-[#050811]">
       {mediaInfo.url ? (
         mediaInfo.mediaType === 'video' ? (
           <video
@@ -93,7 +93,7 @@ export const WallpaperBackground: React.FC<WallpaperBackgroundProps> = React.mem
             loop
             muted
             playsInline
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-cover transition-opacity duration-500"
             style={
               config.blur > 0
                 ? { filter: `blur(${config.blur}px)`, transform: 'scale(1.04)' }
@@ -104,14 +104,16 @@ export const WallpaperBackground: React.FC<WallpaperBackgroundProps> = React.mem
           <img
             key={mediaInfo.url}
             src={mediaInfo.url}
-            alt={currentTheme.name}
+            alt={config.useAlbumArtFallback && currentTrackCover ? 'Song Cover Background' : currentTheme.name}
+            decoding="async"
             referrerPolicy="no-referrer"
-            className="absolute inset-0 w-full h-full object-cover"
-            style={
-              config.blur > 0
+            className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
+            style={{
+              imageRendering: 'auto',
+              ...(config.blur > 0
                 ? { filter: `blur(${config.blur}px)`, transform: 'scale(1.04)' }
-                : undefined
-            }
+                : {}),
+            }}
           />
         )
       ) : (
@@ -121,87 +123,10 @@ export const WallpaperBackground: React.FC<WallpaperBackgroundProps> = React.mem
             background: fallbackGradient,
             filter: config.blur > 0 ? `blur(${config.blur}px)` : undefined,
           }}
-        >
-          {currentTheme.id === 'knightly-sanctuary' && (
-            <>
-              {/* Portrait / Mobile 2:3 Sanctuary Citadel SVG */}
-              <svg
-                viewBox="0 0 800 1200"
-                preserveAspectRatio="xMidYMid slice"
-                className="lg:hidden absolute inset-0 w-full h-full opacity-55 pointer-events-none"
-                aria-hidden="true"
-              >
-                <defs>
-                  <radialGradient id="castleMoon" cx="76%" cy="18%" r="28%">
-                    <stop offset="0%" stopColor="#e9dec4" stopOpacity="0.48" />
-                    <stop offset="30%" stopColor="#9d8d78" stopOpacity="0.18" />
-                    <stop offset="100%" stopColor="#09080c" stopOpacity="0" />
-                  </radialGradient>
-                  <linearGradient id="crimsonBanner" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#7c161e" stopOpacity="0.62" />
-                    <stop offset="100%" stopColor="#26070a" stopOpacity="0.18" />
-                  </linearGradient>
-                </defs>
-
-                <rect width="800" height="1200" fill="url(#castleMoon)" />
-                <circle cx="608" cy="212" r="56" fill="#e5d7b8" opacity="0.22" />
-
-                <path d="M18 175 L108 175 L108 510 L82 470 L62 528 L38 468 L18 505 Z" fill="url(#crimsonBanner)" />
-                <path d="M692 240 L784 240 L784 560 L758 515 L736 582 L714 520 L692 555 Z" fill="url(#crimsonBanner)" />
-
-                <path
-                  d="M0 980 L110 830 L175 860 L235 660 L260 560 L272 650 L315 620 L345 480 L362 390 L378 480 L412 455 L430 340 L448 455 L488 495 L515 415 L532 515 L595 570 L640 735 L720 695 L800 845 L800 1200 L0 1200 Z"
-                  fill="#0b090e"
-                  opacity="0.88"
-                />
-                <rect x="427" y="472" width="5" height="12" rx="2" fill="#e5a94c" opacity="0.65" />
-                <rect x="359" y="518" width="4" height="10" rx="2" fill="#e5a94c" opacity="0.5" />
-                <rect x="518" y="552" width="4" height="10" rx="2" fill="#e5a94c" opacity="0.45" />
-              </svg>
-
-              {/* Native 16:9 Full-HD 1920x1080 Widescreen Sanctuary Citadel SVG */}
-              <svg
-                viewBox="0 0 1920 1080"
-                preserveAspectRatio="xMidYMid slice"
-                className="hidden lg:block absolute inset-0 w-full h-full opacity-60 pointer-events-none"
-                aria-hidden="true"
-              >
-                <defs>
-                  <radialGradient id="castleMoonPC" cx="80%" cy="22%" r="24%">
-                    <stop offset="0%" stopColor="#efe4ca" stopOpacity="0.5" />
-                    <stop offset="35%" stopColor="#9d8d78" stopOpacity="0.18" />
-                    <stop offset="100%" stopColor="#09080c" stopOpacity="0" />
-                  </radialGradient>
-                  <linearGradient id="crimsonBannerPC" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#7c161e" stopOpacity="0.65" />
-                    <stop offset="100%" stopColor="#26070a" stopOpacity="0.16" />
-                  </linearGradient>
-                </defs>
-
-                <rect width="1920" height="1080" fill="url(#castleMoonPC)" />
-                <circle cx="1536" cy="235" r="78" fill="#e5d7b8" opacity="0.22" />
-
-                {/* Wide flanking crimson knight war banners */}
-                <path d="M44 120 L156 120 L156 490 L122 444 L98 512 L72 442 L44 486 Z" fill="url(#crimsonBannerPC)" />
-                <path d="M1764 140 L1876 140 L1876 510 L1842 464 L1818 532 L1792 462 L1764 506 Z" fill="url(#crimsonBannerPC)" />
-
-                {/* Panoramic 1920px Mountain Crag & Citadel Horizon */}
-                <path
-                  d="M0 940 L180 820 L340 870 L520 710 L690 770 L810 560 L840 430 L868 555 L920 510 L960 350 L1000 510 L1055 470 L1090 315 L1125 470 L1185 525 L1235 415 L1270 535 L1380 620 L1490 760 L1660 695 L1810 810 L1920 760 L1920 1080 L0 1080 Z"
-                  fill="#0b090e"
-                  opacity="0.9"
-                />
-                <rect x="1086" y="455" width="7" height="16" rx="2" fill="#e5a94c" opacity="0.68" />
-                <rect x="957" y="490" width="6" height="14" rx="2" fill="#e5a94c" opacity="0.58" />
-                <rect x="1236" y="535" width="6" height="14" rx="2" fill="#e5a94c" opacity="0.5" />
-                <rect x="838" y="575" width="5" height="12" rx="2" fill="#e5a94c" opacity="0.45" />
-              </svg>
-            </>
-          )}
-        </div>
+        />
       )}
 
-      {/* Dim Overlay with optional DIY Surface Tint */}
+      {/* Controlled contrast scrim so HD song art remains crisp while UI text stays legible */}
       <div
         className="absolute inset-0 transition-colors duration-300"
         style={{
@@ -224,13 +149,13 @@ export const WallpaperBackground: React.FC<WallpaperBackgroundProps> = React.mem
           <div
             className="absolute top-0 left-0 right-0 h-44 pointer-events-none"
             style={{
-              background: `linear-gradient(to bottom, ${hexToRgba(surfaceBaseHex, 0.92)}, ${hexToRgba(surfaceBaseHex, 0.4)} 55%, transparent)`,
+              background: `linear-gradient(to bottom, ${hexToRgba(surfaceBaseHex, 0.78)}, ${hexToRgba(surfaceBaseHex, 0.25)} 55%, transparent)`,
             }}
           />
           <div
-            className="absolute bottom-0 left-0 right-0 h-64 pointer-events-none"
+            className="absolute bottom-0 left-0 right-0 h-60 pointer-events-none"
             style={{
-              background: `linear-gradient(to top, ${hexToRgba(surfaceBaseHex, 0.95)}, ${hexToRgba(surfaceBaseHex, 0.5)} 55%, transparent)`,
+              background: `linear-gradient(to top, ${hexToRgba(surfaceBaseHex, 0.85)}, ${hexToRgba(surfaceBaseHex, 0.32)} 55%, transparent)`,
             }}
           />
         </>

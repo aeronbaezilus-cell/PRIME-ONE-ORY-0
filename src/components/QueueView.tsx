@@ -15,11 +15,11 @@ import {
   Search,
   MoreVertical,
   Tag,
+  ListMusic,
 } from 'lucide-react';
 import { Track } from '../types/music';
 import { triggerHaptic } from '../services/audioEngine';
 import { VisualizerCanvas } from './VisualizerCanvas';
-import { MedievalQueueIcon } from './MedievalIcons';
 
 interface QueueViewProps {
   queue: Track[];
@@ -66,15 +66,15 @@ export const QueueView: React.FC<QueueViewProps> = React.memo(({
 
   return (
     <div className="space-y-4" onClick={() => openMenuIdx !== null && setOpenMenuIdx(null)}>
-      {/* Carved Stone Header + Visualizer Quick Launch */}
-      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#3a2f25]">
+      {/* Header + Visualizer Quick Launch */}
+      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
         <div className="flex items-center gap-3">
-          <span className="w-9 h-9 rounded-xl iron-crest-btn flex items-center justify-center text-[#d4a853]">
-            <MedievalQueueIcon className="w-5 h-5" />
+          <span className="w-9 h-9 rounded-xl glass-btn flex items-center justify-center text-cyan-400">
+            <ListMusic className="w-5 h-5" />
           </span>
           <div>
-            <h2 className="font-medieval text-base font-bold medieval-gold-text">Playing Queue</h2>
-            <p className="text-[11px] font-mono text-[#b59c72] tabular-nums">
+            <h2 className="text-base font-bold text-slate-100">Playing Queue</h2>
+            <p className="text-[11px] font-mono text-slate-400 tabular-nums">
               {queue.length} queued songs
             </p>
           </div>
@@ -88,23 +88,23 @@ export const QueueView: React.FC<QueueViewProps> = React.memo(({
           }}
           className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition min-h-[40px] ${
             showVisualizer
-              ? 'stone-panel-active text-[#f7e7be]'
-              : 'iron-crest-btn text-[#e7c888]'
+              ? 'glass-panel-active text-cyan-200'
+              : 'glass-btn text-slate-200'
           }`}
         >
-          <Activity className="w-3.5 h-3.5 text-[#d4a853]" />
+          <Activity className="w-3.5 h-3.5 text-cyan-400" />
           <span>Visualizer</span>
         </button>
       </div>
 
       {/* Expandable 4-Mode Real-Time Audio Visualizer Canvas */}
       {showVisualizer && (
-        <div className="h-56 sm:h-72 lg:h-80 w-full rounded-2xl overflow-hidden shadow-2xl border border-[#4e3f30]">
+        <div className="h-56 sm:h-72 lg:h-80 w-full rounded-2xl overflow-hidden shadow-2xl border border-white/15">
           <VisualizerCanvas />
         </div>
       )}
 
-      {/* Queue Controls & Gothic Search Bar */}
+      {/* Queue Controls & Search Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <button
@@ -113,9 +113,9 @@ export const QueueView: React.FC<QueueViewProps> = React.memo(({
               triggerHaptic(15);
               onShuffleQueue();
             }}
-            className="px-3 py-2 rounded-xl iron-crest-btn text-xs font-semibold text-[#f3e6c8] flex items-center gap-1.5 min-h-[40px]"
+            className="px-3 py-2 rounded-xl glass-btn text-xs font-semibold text-slate-100 flex items-center gap-1.5 min-h-[40px]"
           >
-            <Shuffle className="w-3.5 h-3.5 text-[#d4a853]" />
+            <Shuffle className="w-3.5 h-3.5 text-cyan-400" />
             <span>Shuffle Queue</span>
           </button>
 
@@ -126,7 +126,7 @@ export const QueueView: React.FC<QueueViewProps> = React.memo(({
                 triggerHaptic(15);
                 onClearQueue();
               }}
-              className="px-3 py-2 rounded-xl iron-crest-btn hover:border-red-500/60 text-xs font-semibold text-[#ccb894] hover:text-red-300 flex items-center gap-1.5 min-h-[40px]"
+              className="px-3 py-2 rounded-xl glass-btn hover:border-red-500/60 text-xs font-semibold text-slate-300 hover:text-red-300 flex items-center gap-1.5 min-h-[40px]"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Clear Queue</span>
@@ -134,19 +134,19 @@ export const QueueView: React.FC<QueueViewProps> = React.memo(({
           )}
         </div>
 
-        <div className="relative flex items-center gothic-search-shell rounded-xl px-1 flex-1 min-w-[200px]">
-          <Search className="w-4 h-4 ml-2.5 text-[#b89b67] pointer-events-none flex-shrink-0" />
+        <div className="relative flex items-center modern-search-shell rounded-xl px-1 flex-1 min-w-[200px]">
+          <Search className="w-4 h-4 ml-2.5 text-cyan-400 pointer-events-none flex-shrink-0" />
           <input
             type="text"
             value={queueQuery}
             onChange={(e) => setQueueQuery(e.target.value)}
             placeholder="Search in this queue..."
-            className="w-full bg-transparent py-2 px-2.5 text-xs text-[#f4ead1] placeholder-[#8e7b5a] focus:outline-none"
+            className="w-full bg-transparent py-2 px-2.5 text-xs text-slate-100 placeholder-slate-400 focus:outline-none"
           />
         </div>
       </div>
 
-      {/* Medieval-Styled Queued Song Cards */}
+      {/* Queued Song Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-2.5">
         {indexedQueue.length > 0 ? (
           indexedQueue.map(({ track, idx }) => {
@@ -158,20 +158,20 @@ export const QueueView: React.FC<QueueViewProps> = React.memo(({
                 onClick={() => onSelectTrack(track)}
                 className={`relative p-2.5 rounded-xl flex items-center justify-between gap-2.5 cursor-pointer transition ${
                   isCur
-                    ? 'stone-panel-active'
-                    : 'stone-panel hover:border-[#d4a853]/65'
+                    ? 'glass-panel-active'
+                    : 'glass-panel hover:border-cyan-400/55'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <span
                     className={`text-[11px] font-mono w-6 text-center tabular-nums flex-shrink-0 ${
-                      isCur ? 'text-[#f4d78e] font-bold' : 'text-[#9e8760]'
+                      isCur ? 'text-cyan-300 font-bold' : 'text-slate-400'
                     }`}
                   >
                     {isCur && isPlaying ? '▶' : idx + 1}
                   </span>
 
-                  <div className="w-11 h-11 rounded-lg overflow-hidden border border-[#5d4a35] bg-[#0a090d] flex-shrink-0 shadow-inner">
+                  <div className="w-11 h-11 rounded-lg overflow-hidden border border-white/15 bg-slate-900 flex-shrink-0 shadow-inner">
                     <img
                       src={track.coverUrl || './icon.svg'}
                       alt={track.title}
@@ -185,16 +185,16 @@ export const QueueView: React.FC<QueueViewProps> = React.memo(({
                   <div className="min-w-0 flex-1">
                     <div
                       className={`text-xs sm:text-sm font-bold truncate ${
-                        isCur ? 'text-[#f8e6b9]' : 'text-[#efe2c4]'
+                        isCur ? 'text-cyan-200' : 'text-slate-100'
                       }`}
                     >
                       {track.title}
                     </div>
-                    <div className="text-[11px] text-[#a7926c] truncate">{track.artist}</div>
+                    <div className="text-[11px] text-slate-400 truncate">{track.artist}</div>
                   </div>
                 </div>
 
-                {/* Reorder Controls & Forged Context Menu */}
+                {/* Reorder Controls & Context Menu */}
                 <div
                   className="flex items-center gap-1 flex-shrink-0"
                   onClick={(e) => e.stopPropagation()}
@@ -206,7 +206,7 @@ export const QueueView: React.FC<QueueViewProps> = React.memo(({
                         triggerHaptic(10);
                         onMoveTrack(idx, idx - 1);
                       }}
-                      className="p-2 rounded-lg iron-crest-btn text-[#d6be8c] hover:text-[#fae8be]"
+                      className="p-2 rounded-lg glass-btn text-slate-300 hover:text-white"
                       title="Move up"
                       aria-label="Move up"
                     >
@@ -221,7 +221,7 @@ export const QueueView: React.FC<QueueViewProps> = React.memo(({
                         triggerHaptic(10);
                         onMoveTrack(idx, idx + 1);
                       }}
-                      className="p-2 rounded-lg iron-crest-btn text-[#d6be8c] hover:text-[#fae8be]"
+                      className="p-2 rounded-lg glass-btn text-slate-300 hover:text-white"
                       title="Move down"
                       aria-label="Move down"
                     >
@@ -236,7 +236,7 @@ export const QueueView: React.FC<QueueViewProps> = React.memo(({
                         triggerHaptic(12);
                         onMoveToTop(idx);
                       }}
-                      className="p-2 rounded-lg iron-crest-btn text-[#e2be76] hover:text-[#fae8be] hidden sm:flex"
+                      className="p-2 rounded-lg glass-btn text-cyan-300 hover:text-white hidden sm:flex"
                       title="Move to top (Play next)"
                       aria-label="Move to top"
                     >
@@ -251,7 +251,7 @@ export const QueueView: React.FC<QueueViewProps> = React.memo(({
                         triggerHaptic(10);
                         setOpenMenuIdx(isMenuOpen ? null : idx);
                       }}
-                      className="p-2 rounded-lg iron-crest-btn text-[#ccb27e] hover:text-[#fae8be]"
+                      className="p-2 rounded-lg glass-btn text-slate-300 hover:text-white"
                       title="Queue song options"
                       aria-label="Queue song options"
                     >
@@ -259,16 +259,16 @@ export const QueueView: React.FC<QueueViewProps> = React.memo(({
                     </button>
 
                     {isMenuOpen && (
-                      <div className="absolute right-0 top-10 z-40 w-48 rounded-xl stone-panel border-[#5c4935] shadow-2xl p-1.5 text-xs text-[#f3e6c8]">
+                      <div className="absolute right-0 top-10 z-40 w-48 rounded-xl glass-panel border-white/15 shadow-2xl p-1.5 text-xs text-slate-100">
                         <button
                           type="button"
                           onClick={() => {
                             setOpenMenuIdx(null);
                             onSelectTrack(track);
                           }}
-                          className="w-full px-3 py-2 rounded-lg hover:bg-[#d4a853]/15 flex items-center gap-2 text-left"
+                          className="w-full px-3 py-2 rounded-lg hover:bg-white/10 flex items-center gap-2 text-left"
                         >
-                          <Play className="w-3.5 h-3.5 text-[#d4a853]" />
+                          <Play className="w-3.5 h-3.5 text-cyan-400" />
                           <span>Play now</span>
                         </button>
 
@@ -279,9 +279,9 @@ export const QueueView: React.FC<QueueViewProps> = React.memo(({
                               setOpenMenuIdx(null);
                               onMoveToTop(idx);
                             }}
-                            className="w-full px-3 py-2 rounded-lg hover:bg-[#d4a853]/15 flex items-center gap-2 text-left"
+                            className="w-full px-3 py-2 rounded-lg hover:bg-white/10 flex items-center gap-2 text-left"
                           >
-                            <ArrowUpToLine className="w-3.5 h-3.5 text-[#d4a853]" />
+                            <ArrowUpToLine className="w-3.5 h-3.5 text-cyan-400" />
                             <span>Move to top</span>
                           </button>
                         )}
@@ -293,9 +293,9 @@ export const QueueView: React.FC<QueueViewProps> = React.memo(({
                               setOpenMenuIdx(null);
                               onMoveTrack(idx, idx - 1);
                             }}
-                            className="w-full px-3 py-2 rounded-lg hover:bg-[#d4a853]/15 flex items-center gap-2 text-left"
+                            className="w-full px-3 py-2 rounded-lg hover:bg-white/10 flex items-center gap-2 text-left"
                           >
-                            <ArrowUp className="w-3.5 h-3.5 text-[#b89b67]" />
+                            <ArrowUp className="w-3.5 h-3.5 text-slate-300" />
                             <span>Move up</span>
                           </button>
                         )}
@@ -307,9 +307,9 @@ export const QueueView: React.FC<QueueViewProps> = React.memo(({
                               setOpenMenuIdx(null);
                               onMoveTrack(idx, idx + 1);
                             }}
-                            className="w-full px-3 py-2 rounded-lg hover:bg-[#d4a853]/15 flex items-center gap-2 text-left"
+                            className="w-full px-3 py-2 rounded-lg hover:bg-white/10 flex items-center gap-2 text-left"
                           >
-                            <ArrowDown className="w-3.5 h-3.5 text-[#b89b67]" />
+                            <ArrowDown className="w-3.5 h-3.5 text-slate-300" />
                             <span>Move down</span>
                           </button>
                         )}
@@ -321,9 +321,9 @@ export const QueueView: React.FC<QueueViewProps> = React.memo(({
                               setOpenMenuIdx(null);
                               onEditTags(track);
                             }}
-                            className="w-full px-3 py-2 rounded-lg hover:bg-[#d4a853]/15 flex items-center gap-2 text-left"
+                            className="w-full px-3 py-2 rounded-lg hover:bg-white/10 flex items-center gap-2 text-left"
                           >
-                            <Tag className="w-3.5 h-3.5 text-[#d4a853]" />
+                            <Tag className="w-3.5 h-3.5 text-cyan-400" />
                             <span>Edit Tags &amp; Art</span>
                           </button>
                         )}
@@ -334,7 +334,7 @@ export const QueueView: React.FC<QueueViewProps> = React.memo(({
                             setOpenMenuIdx(null);
                             onRemoveFromQueue(track.id);
                           }}
-                          className="w-full px-3 py-2 rounded-lg hover:bg-red-500/20 text-red-300 flex items-center gap-2 text-left mt-1 border-t border-[#3a2f25]"
+                          className="w-full px-3 py-2 rounded-lg hover:bg-red-500/20 text-red-300 flex items-center gap-2 text-left mt-1 border-t border-white/10"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Remove from queue</span>
@@ -347,7 +347,7 @@ export const QueueView: React.FC<QueueViewProps> = React.memo(({
             );
           })
         ) : (
-          <div className="col-span-full py-12 text-center text-xs text-[#b59c72] stone-panel rounded-2xl">
+          <div className="col-span-full py-12 text-center text-xs text-slate-400 glass-panel rounded-2xl">
             {queueQuery.trim()
               ? `No queued songs match "${queueQuery}".`
               : 'Queue is empty. Tap any song, album, or folder to enqueue tracks.'}

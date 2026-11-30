@@ -6,6 +6,13 @@ import {
   Play,
   Trash2,
   ChevronRight,
+  Music,
+  Heart,
+  Clock,
+  History,
+  Flame,
+  Ban,
+  ListMusic,
 } from 'lucide-react';
 import { Track, Playlist } from '../types/music';
 import { triggerHaptic } from '../services/audioEngine';
@@ -14,15 +21,6 @@ import { PredictiveBackContainer, PredictiveBackHandle } from './PredictiveBackC
 import { FastScroller } from './FastScroller';
 import { useDragPick } from '../hooks/useDragPick';
 import { SmartPickBar, SmartPickBatchActions } from './SmartPickBar';
-import {
-  EngravedNoteIcon,
-  EngravedHeartIcon,
-  EngravedClockPlusIcon,
-  EngravedClockPlayIcon,
-  EngravedFlameIcon,
-  EngravedBanSealIcon,
-  EngravedPlaylistIcon,
-} from './MedievalIcons';
 
 interface PlaylistsLibraryViewProps {
   tracks: Track[];
@@ -140,12 +138,12 @@ export const PlaylistsLibraryView: React.FC<PlaylistsLibraryViewProps> = React.m
     count: number;
     icon: React.FC<{ className?: string }>;
   }[] = [
-    { id: 'all', label: 'All songs', count: smartLists.all.length, icon: EngravedNoteIcon },
-    { id: 'favorites', label: 'Favorites', count: smartLists.favorites.length, icon: EngravedHeartIcon },
-    { id: 'recent_added', label: 'Recently added', count: smartLists.recent_added.length, icon: EngravedClockPlusIcon },
-    { id: 'recent_played', label: 'Recently played', count: smartLists.recent_played.length, icon: EngravedClockPlayIcon },
-    { id: 'most_played', label: 'Most played', count: smartLists.most_played.length, icon: EngravedFlameIcon },
-    { id: 'not_played', label: 'Not played', count: smartLists.not_played.length, icon: EngravedBanSealIcon },
+    { id: 'all', label: 'All songs', count: smartLists.all.length, icon: Music },
+    { id: 'favorites', label: 'Favorites', count: smartLists.favorites.length, icon: Heart },
+    { id: 'recent_added', label: 'Recently added', count: smartLists.recent_added.length, icon: Clock },
+    { id: 'recent_played', label: 'Recently played', count: smartLists.recent_played.length, icon: History },
+    { id: 'most_played', label: 'Most played', count: smartLists.most_played.length, icon: Flame },
+    { id: 'not_played', label: 'Not played', count: smartLists.not_played.length, icon: Ban },
   ];
 
   const dragPick = useDragPick({ tracks: bucketTracks });
@@ -159,8 +157,8 @@ export const PlaylistsLibraryView: React.FC<PlaylistsLibraryViewProps> = React.m
   const rootScreen = (
     <div className="flex flex-col min-h-[68vh]">
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-5 lg:gap-8 items-start">
-        {/* Left Column: Medieval Stone Smart Categories Panel */}
-        <div className="stone-panel rounded-xl overflow-hidden divide-y divide-[#2e261f]">
+        {/* Left Column: Smart Categories Panel */}
+        <div className="glass-panel rounded-xl overflow-hidden divide-y divide-white/10">
           {SMART_ROWS.map((row) => {
             const Icon = row.icon;
             return (
@@ -172,30 +170,30 @@ export const PlaylistsLibraryView: React.FC<PlaylistsLibraryViewProps> = React.m
                   setActiveBucket({ kind: 'smart', id: row.id, label: row.label });
                   setPlaylistSearch('');
                 }}
-                className="w-full px-3.5 py-3 hover:bg-[#d4a853]/[0.08] active:bg-[#8b1b24]/25 flex items-center justify-between transition text-left min-h-[50px]"
+                className="w-full px-3.5 py-3 hover:bg-white/10 active:bg-cyan-500/15 flex items-center justify-between transition text-left min-h-[50px]"
               >
                 <div className="flex items-center gap-4">
-                  <span className="w-8 h-8 rounded-lg iron-crest-btn flex items-center justify-center flex-shrink-0">
-                    <Icon className="w-5 h-5" />
+                  <span className="w-8 h-8 rounded-lg glass-btn flex items-center justify-center flex-shrink-0">
+                    <Icon className="w-4 h-4 text-cyan-400" />
                   </span>
-                  <span className="text-[15px] font-medium text-[#f4ead1] tracking-wide">
+                  <span className="text-[15px] font-medium text-slate-100 tracking-wide">
                     {row.label}
                   </span>
                 </div>
-                <span className="text-xs font-mono text-[#b89b67] tabular-nums">{row.count}</span>
+                <span className="text-xs font-mono text-slate-400 tabular-nums">{row.count}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Right Column: Ornate Iron Divider + Engraved Playlists Grid */}
+        {/* Right Column: Playlists Grid */}
         <div className="flex flex-col">
           <div className="mb-3.5 lg:mt-0 mt-1 flex items-center gap-3 px-1">
-            <span className="font-medieval text-sm font-bold tracking-wider medieval-gold-text">
+            <span className="text-sm font-bold tracking-wide text-slate-100">
               Your playlists
             </span>
-            <div className="flex-1 h-[1px] bg-gradient-to-r from-[#6c5534] via-[#3a2f26] to-transparent" />
-            <span className="text-[11px] font-mono text-[#a38b61] tabular-nums">{playlists.length}</span>
+            <div className="flex-1 h-[1px] bg-gradient-to-r from-white/20 via-white/10 to-transparent" />
+            <span className="text-[11px] font-mono text-slate-400 tabular-nums">{playlists.length}</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-2.5">
@@ -208,19 +206,21 @@ export const PlaylistsLibraryView: React.FC<PlaylistsLibraryViewProps> = React.m
                   setActiveBucket({ kind: 'playlist', id: pl.id, label: pl.name });
                   setPlaylistSearch('');
                 }}
-                className="w-full px-3.5 py-3 rounded-xl stone-panel hover:border-[#d4a853]/70 active:scale-[0.99] flex items-center justify-between transition text-left min-h-[52px] group"
+                className="w-full px-3.5 py-3 rounded-xl glass-panel hover:border-cyan-400/60 active:scale-[0.99] flex items-center justify-between transition text-left min-h-[52px] group"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <EngravedPlaylistIcon className="w-6 h-6 flex-shrink-0" />
-                  <span className="font-medieval text-[14px] font-semibold text-[#ecd9ae] group-hover:text-[#fae8be] truncate tracking-wide">
+                  <span className="w-8 h-8 rounded-lg glass-btn flex items-center justify-center flex-shrink-0">
+                    <ListMusic className="w-4 h-4 text-cyan-400" />
+                  </span>
+                  <span className="text-[14px] font-semibold text-slate-100 group-hover:text-white truncate">
                     {pl.name}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
-                  <span className="text-xs font-mono text-[#b89b67] tabular-nums">
+                  <span className="text-xs font-mono text-slate-400 tabular-nums">
                     {pl.trackIds.length}
                   </span>
-                  <ChevronRight className="w-3.5 h-3.5 text-[#7c6642] group-hover:text-[#d4a853]" />
+                  <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-300" />
                 </div>
               </button>
             ))}
@@ -228,7 +228,7 @@ export const PlaylistsLibraryView: React.FC<PlaylistsLibraryViewProps> = React.m
             {showCreateForm ? (
               <form
                 onSubmit={handleCreateSubmit}
-                className="p-3 rounded-xl stone-panel border-[#d4a853]/55 flex gap-2 col-span-full md:col-span-2"
+                className="p-3 rounded-xl glass-panel border-cyan-400/40 flex gap-2 col-span-full md:col-span-2"
               >
                 <input
                   type="text"
@@ -236,11 +236,11 @@ export const PlaylistsLibraryView: React.FC<PlaylistsLibraryViewProps> = React.m
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="Name new playlist..."
-                  className="flex-1 gothic-search-shell rounded-lg px-3 py-2 text-xs text-[#f5ebd4] placeholder-[#8f7b58] focus:outline-none"
+                  className="flex-1 modern-search-shell rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-400 focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-gradient-to-b from-[#d4a853] to-[#9b6e24] text-[#0c0a0d] font-medieval text-xs font-extrabold tracking-wide shadow-md"
+                  className="px-4 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-extrabold tracking-wide shadow-md"
                 >
                   Create
                 </button>
@@ -253,9 +253,9 @@ export const PlaylistsLibraryView: React.FC<PlaylistsLibraryViewProps> = React.m
                     triggerHaptic(10);
                     setShowCreateForm(true);
                   }}
-                  className="px-4 py-2.5 rounded-xl iron-crest-btn hover:border-[#d4a853]/70 text-xs font-medieval font-bold tracking-wide text-[#e7c888] inline-flex items-center gap-2 min-h-[52px] transition"
+                  className="px-4 py-2.5 rounded-xl glass-btn hover:border-cyan-400/60 text-xs font-bold tracking-wide text-slate-200 inline-flex items-center gap-2 min-h-[52px] transition"
                 >
-                  <Plus className="w-4 h-4 text-[#d4a853]" />
+                  <Plus className="w-4 h-4 text-cyan-400" />
                   <span>New playlist</span>
                 </button>
               </div>
@@ -264,18 +264,18 @@ export const PlaylistsLibraryView: React.FC<PlaylistsLibraryViewProps> = React.m
         </div>
       </div>
 
-      {/* Bottom Gothic Playlist Search Bar */}
-      <div className="mt-4 pt-3 border-t border-[#322921]">
-        <div className="relative flex items-center gothic-search-shell rounded-xl px-1">
-          <Search className="w-4 h-4 ml-2.5 text-[#b89b67] pointer-events-none flex-shrink-0" />
+      {/* Bottom Playlist Search Bar */}
+      <div className="mt-4 pt-3 border-t border-white/10">
+        <div className="relative flex items-center modern-search-shell rounded-xl px-1">
+          <Search className="w-4 h-4 ml-2.5 text-cyan-400 pointer-events-none flex-shrink-0" />
           <input
             type="text"
             value={playlistSearch}
             onChange={(e) => setPlaylistSearch(e.target.value)}
             placeholder="Search a playlist..."
-            className="w-full bg-transparent py-2.5 px-2.5 text-xs text-[#f4ead1] placeholder-[#8e7b5a] focus:outline-none"
+            className="w-full bg-transparent py-2.5 px-2.5 text-xs text-slate-100 placeholder-slate-400 focus:outline-none"
           />
-          <ChevronRight className="w-4 h-4 mr-2 text-[#7d6846] flex-shrink-0" />
+          <ChevronRight className="w-4 h-4 mr-2 text-slate-500 flex-shrink-0" />
         </div>
       </div>
     </div>
@@ -283,7 +283,7 @@ export const PlaylistsLibraryView: React.FC<PlaylistsLibraryViewProps> = React.m
 
   const detailScreen = activeBucket ? (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#3a2f25]">
+      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
@@ -295,16 +295,16 @@ export const PlaylistsLibraryView: React.FC<PlaylistsLibraryViewProps> = React.m
                 handleCloseBucket();
               }
             }}
-            className="p-2 -ml-1 rounded-xl iron-crest-btn text-[#e7c888] min-w-[44px] min-h-[44px] flex items-center justify-center"
+            className="p-2 -ml-1 rounded-xl glass-btn text-slate-200 min-w-[44px] min-h-[44px] flex items-center justify-center"
             aria-label="Back to Playlists"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="min-w-0">
-            <h2 className="font-medieval text-base font-bold medieval-gold-text truncate">
+            <h2 className="text-base font-bold text-white truncate">
               {activeBucket.label}
             </h2>
-            <div className="text-[11px] font-mono text-[#b59c72] tabular-nums">
+            <div className="text-[11px] font-mono text-slate-400 tabular-nums">
               {bucketTracks.length} songs
             </div>
           </div>
@@ -315,7 +315,7 @@ export const PlaylistsLibraryView: React.FC<PlaylistsLibraryViewProps> = React.m
             <button
               type="button"
               onClick={dragPick.enterPickMode}
-              className="px-2.5 py-2 rounded-xl iron-crest-btn text-xs font-semibold text-[#e7c888]"
+              className="px-2.5 py-2 rounded-xl glass-btn text-xs font-semibold text-slate-200"
             >
               Pick
             </button>
@@ -324,7 +324,7 @@ export const PlaylistsLibraryView: React.FC<PlaylistsLibraryViewProps> = React.m
             <button
               type="button"
               onClick={() => onPlayList(bucketTracks)}
-              className="px-3.5 py-2 rounded-xl bg-gradient-to-b from-[#d4a853] to-[#9b6e24] text-[#09080b] text-xs font-extrabold flex items-center gap-1.5 shadow-md"
+              className="px-3.5 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 shadow-md"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>Play All</span>
@@ -337,7 +337,7 @@ export const PlaylistsLibraryView: React.FC<PlaylistsLibraryViewProps> = React.m
                 onDeletePlaylist(activeBucket.id);
                 setActiveBucket(null);
               }}
-              className="p-2 rounded-xl iron-crest-btn hover:border-red-500/60 text-[#b89b67] hover:text-red-300"
+              className="p-2 rounded-xl glass-btn hover:border-red-500/60 text-slate-400 hover:text-red-300"
               title="Delete playlist"
             >
               <Trash2 className="w-4 h-4" />
@@ -388,14 +388,14 @@ export const PlaylistsLibraryView: React.FC<PlaylistsLibraryViewProps> = React.m
         />
       )}
 
-      <div className="relative flex items-center gothic-search-shell rounded-xl px-1">
-        <Search className="w-4 h-4 ml-2.5 text-[#b89b67] pointer-events-none" />
+      <div className="relative flex items-center modern-search-shell rounded-xl px-1">
+        <Search className="w-4 h-4 ml-2.5 text-cyan-400 pointer-events-none" />
         <input
           type="text"
           value={playlistSearch}
           onChange={(e) => setPlaylistSearch(e.target.value)}
           placeholder={`Search in ${activeBucket.label}...`}
-          className="w-full bg-transparent py-2 px-2.5 text-xs text-[#f4ead1] placeholder-[#8e7b5a] focus:outline-none"
+          className="w-full bg-transparent py-2 px-2.5 text-xs text-slate-100 placeholder-slate-400 focus:outline-none"
         />
       </div>
 
@@ -427,7 +427,7 @@ export const PlaylistsLibraryView: React.FC<PlaylistsLibraryViewProps> = React.m
             />
           ))
         ) : (
-          <div className="col-span-full py-12 text-center text-xs text-[#b59c72] stone-panel rounded-2xl">
+          <div className="col-span-full py-12 text-center text-xs text-slate-400 glass-panel rounded-2xl">
             No tracks in this collection yet.
           </div>
         )}
